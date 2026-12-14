@@ -38,29 +38,41 @@ Any "electronics starter kit" contains all of it.
 > Solder in a ventilated space, use a stand, and wash hands afterwards.
 > If you've never soldered, watch a 10-minute tutorial first (links below).
 
+### First: learn to identify the three polarized parts
+
+Resistors and buttons don't care which way around they go. These three do —
+getting them backwards is the #1 beginner failure:
+
+![Transistor pinout, LED polarity, capacitor polarity](images/component-id.png)
+
 ### Project A — see a transistor switch: the NOT gate
 
 The fundamental digital act: input 1 → output 0.
 
-```
-      9V
-       |
-      [1 kΩ]
-       |
-       +--------> output: LED (+ its 470 Ω to ground)
-       |
-   collector
- B ----base      NPN transistor (flat side facing you:
-       |          legs are E - B - C for 2N2222)
-   emitter
-       |
-      GND        B = button + 10 kΩ from 9V to base
-```
+![NOT gate schematic](images/not-gate-schematic.png)
+
+Every connection, one row at a time (solder in this order):
+
+| # | from | to |
+|---|------|-----|
+| 1 | battery clip **red** (+9 V) | one leg of the **1 kΩ** and one leg of the **button** (same solder pad / bus wire) |
+| 2 | battery clip **black** (GND) | a bare "ground" bus wire across the board |
+| 3 | button, other leg | **10 kΩ**, leg 1 |
+| 4 | 10 kΩ, leg 2 | transistor **B** (middle leg) |
+| 5 | 1 kΩ, other leg | transistor **C** — this joint is the **output node** |
+| 6 | output node (same joint) | LED **long leg (+)** |
+| 7 | LED short leg (−) | **470 Ω**, leg 1 |
+| 8 | 470 Ω, leg 2 | ground bus |
+| 9 | transistor **E** | ground bus |
 
 - Button **not pressed**: no base current → transistor off → the LED
   (connected to the collector node) lights. Input 0, output 1.
 - Button **pressed**: base current flows → transistor conducts and pulls
   the collector node to ground → LED goes dark. Input 1, output 0.
+
+If the LED never lights: check the LED polarity (long leg toward the 1 kΩ)
+and your transistor's pinout (2N2222 is E-B-C with the flat side facing
+you, but BC547 is C-B-E — see the figure above).
 
 You soldered an inverter. Two of these with their collectors joined and
 inputs separate make a **NOR**; two in series make a **NAND** — and
@@ -72,24 +84,32 @@ this solder joint, correct, small, and repeated tens of billions of times.
 The "hello world" of soldering: two cross-coupled transistor switches
 that can't agree, so the two LEDs flash alternately forever.
 
-```
- 9V ──┬──────┬──────────┬──────┐
-      |      |          |      |
-   [470Ω] [47kΩ]     [47kΩ] [470Ω]
-      |      |          |      |
-    LED1     |          |     LED2
-      |      |          |      |
-      C1     |          |      C2
-  Q1 ─┤ b────+── 10µF ──+───b ├─ Q2     (each 10 µF couples one side's
-      E1     |          |     E2         collector to the other's base)
-      |   10µF to Q1's collector        |
- GND ─┴─────────────────────────────────┘
-```
+![Astable multivibrator schematic](images/multivibrator-schematic.png)
 
-Wiring in words: each transistor's collector goes through LED + 470 Ω to
-9 V; each base goes through 47 kΩ to 9 V; each capacitor connects one
-collector to the *other* base (mind electrolytic polarity: − to the
-collector side). Emitters to ground.
+The circuit is perfectly symmetric: build the left half, then the right
+half, then add the two crossing capacitors. Every connection:
+
+| # | from | to |
+|---|------|-----|
+| 1 | battery **red** (+9 V) | a +9 V bus wire; battery **black** to a GND bus wire |
+| 2 | +9 V bus | LED1 **long leg (+)** |
+| 3 | LED1 short leg | **470 Ω** #1, then its other leg to **Q1 collector** |
+| 4 | +9 V bus | **47 kΩ** #1, other leg to **Q1 base** |
+| 5 | Q1 **emitter** | GND bus |
+| 6-9 | — | repeat rows 2-5 mirror-image for LED2, 470 Ω #2, 47 kΩ #2, Q2 |
+| 10 | **C1 + leg** to Q1 collector | **C1 − leg** to **Q2 base** (crosses the board) |
+| 11 | **C2 + leg** to Q2 collector | **C2 − leg** to **Q1 base** (crosses the other way) |
+
+Note the capacitors' job and orientation: each one couples a **collector**
+(its **+** leg) to the *other* transistor's **base** (its **−** leg). The
+two capacitors are the only parts that cross the middle.
+
+Checkpoints while building: after row 5, LED1 lights **steadily** — the
+47 kΩ switches Q1 on, which is exactly Project A's lesson in reverse. If
+it doesn't light, check LED1's polarity and Q1's pinout before going on.
+Same test after row 9 for the right half. After rows 10-11, it blinks the
+moment the battery connects. If it doesn't: both electrolytics the right
+way around? Both emitters to ground?
 
 Why it blinks: when Q1 switches on, its falling collector voltage yanks
 Q2's base low through the capacitor, forcing Q2 off; the capacitor then
