@@ -5,6 +5,16 @@ hello1
 hello2
 hello.o
 hello_generated.s
+# chapter 6 compiled binaries
+big_o_race
+dijkstra
+crawler
+packet_routing
+fft_morph
+dynamic_array
+linked_list
+hash_table
+binary_tree
 *.pyc
 __pycache__/
 

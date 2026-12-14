@@ -17,6 +17,16 @@ And Knuth began *The Art of Computer Programming* (1968), the book
 that made "analysis of algorithms" a science with theorems instead of
 folklore.
 
+One deliberate choice before we start: **everything in this chapter is
+written in C** — the groundbreaking language from chapter 5's ladder,
+nothing beyond the C standard library and the operating system's own
+system calls. Not nostalgia: data structures are *arrangements of
+memory*, and C is the language where memory is visible — every `malloc`
+is a plot of chapter 4's numbered cells, every pointer is an address
+you can print. Python would hide exactly the thing this chapter is
+about. (It's also the chapter where you'll feel why the FAANG
+companies interview the way they do — an essay on that below.)
+
 ### The high-school bridge
 
 Everything here is **counting steps**, plus two functions you already
@@ -128,6 +138,75 @@ from chapter 8 onward becomes the only game in town: training a neural
 network is nothing but descending toward a minimum, step by locally
 best step.
 
+### Graphs: exploring a world you don't have a map of
+
+Dijkstra's map was *given*. The more common situation — the web, a
+social network, a maze, the possible moves of a puzzle — is a **graph**
+(things, and connections between things) that you discover only by
+standing on a node and seeing its edges. Exploring one needs just two
+pieces of bookkeeping: a **to-visit** collection and a **seen** set
+(so you never process the same node twice — on a graph with cycles,
+forgetting the seen-set means running forever; it is the single most
+instructive bug in programming).
+
+Everything else is the choice of *which* known-but-unvisited node to
+take next, and that one choice changes the search's character:
+
+- Take the **oldest** (a queue, first in first out) and you get
+  **breadth-first search** (BFS): exploration spreads like a ripple —
+  everything 1 link away, then everything 2 away… BFS therefore finds
+  the *fewest-links* path to anything, free of charge. "Six degrees of
+  separation" is a BFS fact; LinkedIn computes your "2nd-degree"
+  connections with exactly this.
+- Take the **newest** (a stack) and you get **depth-first search**:
+  dive down one path until it dead-ends, back up, dive again — the way
+  you solve a maze, and the natural recursive style (chapter 5 again).
+- Take the **cheapest so far** (a heap) and you're back at Dijkstra —
+  BFS's grown-up sibling for when links have costs.
+
+Same skeleton, three data structures, three different algorithms:
+nowhere is "algorithm and data structure are two sides of one design"
+plainer than here.
+
+A **web crawler** — the machine that feeds a search engine
+(chapter 7) and harvests LLM training data (chapter 10) — is BFS
+wearing work clothes: frontier queue, seen-set (a hash table of URLs),
+and "edges" that are discovered by *fetching the page over HTTP and
+reading its links*. Plus manners: a politeness delay per host, and
+`robots.txt`, the 1994 convention by which a site asks crawlers to
+keep out of parts of it. One consequence deserves a highlight: a
+crawler can only find what something links to. Orphan pages are
+invisible — a bias baked into every search index and every
+web-trained model before any human choice enters.
+
+### Routing: Dijkstra without the map
+
+The internet's routers face a *distributed* version of the problem:
+deliver a packet along a good path when **no router has the whole
+map** and cables fail without notice. Two families of answer, both in
+service:
+
+- **Link-state** (OSPF): every router floods its neighbourhood
+  ("these are my cables, these costs") to everyone; each router
+  assembles the full map and runs Dijkstra *locally*.
+- **Distance-vector** (RIP, and the spirit of BGP between providers):
+  routers gossip only with neighbours, trading summaries — "I can
+  reach F at cost 3." Each router updates by the **Bellman-Ford**
+  rule: *my cost to X = the best of (link to neighbour + neighbour's
+  cost to X)*. A few rounds of gossip and every table is globally
+  optimal, though nobody ever saw the network.
+
+The elegant part is what the packet itself carries: **only a
+destination address** (and a TTL — a hop counter that, hitting zero,
+kills the packet, so a transient routing loop can't circulate one
+forever). No route, no reservation. Each router makes one local
+table-lookup and throws the packet at the next hop; the global path
+*emerges* from local decisions. Cut a cable and the gossip
+reconverges around the damage — the self-healing that chapter 7
+celebrates, seen here at the algorithmic bottom. Run `traceroute
+google.com` after playing with the simulator and watch your real
+packets hop.
+
 ### The algorithm of the century: the FFT
 
 The deepest example deserves the full story, because you'll play with
@@ -181,71 +260,201 @@ sides of one design: Dijkstra's method is only fast *because* a heap
 unsettled city" in log n; Quicksort is only fast *because* arrays make
 swapping distant items free. Knuth's *TAOCP* is, at bottom, the
 systematic catalogue of these pairings — begun in 1962 and, in the
-best tradition of the field, still not finished.
+best tradition of the field, still not finished. The four core
+structures are built in this chapter, one commented C file each, in
+[play/c/](play/c/) — Play 1 below.
 
-## Play 1 — feel big-O with a stopwatch
+## Play — all of it in C
+
+Everything compiles with plain `gcc`, no libraries to install
+(`sudo apt install gcc` if you don't have it; only the FFT needs
+`-lm`, the math library that ships with it).
+
+### Play 1 — the data structures, one file each
 
 ```bash
-python3 play/big_o_race.py
+cd play/c
+gcc -Wall -O2 -o dynamic_array dynamic_array.c && ./dynamic_array
+gcc -Wall -O2 -o linked_list   linked_list.c   && ./linked_list
+gcc -Wall -O2 -o hash_table    hash_table.c    && ./hash_table
+gcc -Wall -O2 -o binary_tree   binary_tree.c   && ./binary_tree
 ```
 
-Linear vs binary search with live step counters (watch 10,000,000
-items take 24 steps), then bubble sort vs Quicksort with comparison
-counts and an extrapolation of bubble-sorting a million items on your
-machine (≈ 4 days; Quicksort: seconds). Things to try:
+Four structures, four short heavily-commented files, each printing the
+experiment that proves its character:
+
+- **dynamic_array.c** — the structure behind Python's `list`: watch
+  the capacity double at 1, 2, 4, 8, 16 and work out why that makes
+  `append` O(1) *on average* (the amortization argument, live).
+- **linked_list.c** — each node prints its own memory address: *see*
+  the structure scattered across the heap, then splice and unsplice a
+  node in two pointer writes.
+- **hash_table.c** — twelve city names thrown into eight buckets by
+  djb2; collisions chain visibly, and `get("faro")` jumps straight to
+  its bucket. This file is, at scale, a Python dict, a database
+  index, DNS, and chapter 10's tokenizer lookup.
+- **binary_tree.c** — numbers inserted shuffled come out sorted (the
+  in-order walk), search takes 4 comparisons where a scan takes 15 —
+  and then the same values inserted *in order* collapse the tree into
+  a 15-deep stick: the balance lesson every database learned.
+
+Change things. Make the hash function worse (`h*3` instead of `h*33`)
+and watch the buckets clump; that's the whole art of hashing in one
+edit.
+
+### Play 2 — feel big-O with a stopwatch
+
+```bash
+cd play
+gcc -Wall -O2 -o big_o_race big_o_race.c && ./big_o_race
+```
+
+Linear vs binary search with live step counters (10,000,000 items:
+24 steps), then bubble sort vs Quicksort with comparison counts and an
+extrapolation: bubble-sorting 100 million items on your machine comes
+out in **years**; Quicksort does it in under a minute. Things to try:
 
 - Make binary search lose: how big must n be before *sorting first*
   (n log n) plus one binary search beats one linear scan? (Answer:
   never, for one search. Now 1,000 searches. That's why indexes exist.)
-- Count Quicksort's comparisons when the input is *already sorted* and
-  the pivot is the first element instead of the middle one — the famous
-  O(n²) worst case, hiding in the "easiest" input.
+- Change Quicksort's pivot from the middle to the first element and
+  feed it an already-sorted array — the famous O(n²) worst case,
+  hiding in the "easiest" input.
 
-## Play 2 — shortest paths, like a GPS
-
-```bash
-python3 play/dijkstra.py                 # all shortest routes from Lisboa
-python3 play/dijkstra.py Faro Braga      # one route, end to end
-python3 play/dijkstra.py --trace         # watch the frontier settle
-```
-
-A dozen Portuguese cities, real-ish road distances, and the exact 1959
-algorithm in ~30 lines. The `--trace` output *is* the proof of
-correctness: cities settle strictly nearest-first, and none is ever
-revisited. Add a motorway, delete Porto, and watch the routes reroute.
-
-## Play 3 — morph an image with the FFT
+### Play 3 — shortest paths, like a GPS
 
 ```bash
-pip install numpy
-python3 play/fft_morph.py                  # built-in: X melts into O
-python3 play/fft_morph.py me.png you.png   # your own images (pip install pillow)
+gcc -Wall -O2 -o dijkstra dijkstra.c && ./dijkstra
+./dijkstra Faro Braga      # one route, end to end
+./dijkstra --trace         # watch the frontier settle
 ```
 
-Three acts, right in your terminal:
+A dozen Portuguese cities, road distances, and the exact 1959
+algorithm. The `--trace` output *is* the proof of correctness: cities
+settle strictly nearest-first, and none is ever revisited. Add a
+motorway in `build_map()`, delete Porto, watch everything reroute.
+
+### Play 4 — a real web crawler, on sockets
+
+```bash
+gcc -Wall -O2 -o crawler crawler.c && ./crawler
+```
+
+The program forks: the child becomes a tiny web server (30 generated
+pages on a random localhost port), and the parent crawls it over
+**genuine HTTP spoken through raw sockets** — `socket`, `connect`,
+`write "GET /page7.html"`, `read` — the chapter 4 syscall story, now
+with networking. The crawl is BFS exactly as in the prose above:
+frontier queue, hash-table seen-set (imported conceptually from
+`c/hash_table.c`), robots.txt honoured (watch it refuse `/private/`),
+indentation showing the ripple of depths. At the end it names the
+pages it never found — the orphans — and hands off, morally, to
+chapter 7's PageRank, whose input is exactly this crawl's output.
+
+### Play 5 — packet routing: Dijkstra without a map
+
+```bash
+gcc -Wall -O2 -o packet_routing packet_routing.c && ./packet_routing
+./packet_routing --trace
+```
+
+Nine routers, none of which ever sees the network map, gossip their
+way to globally optimal routing tables (distance-vector/Bellman-Ford,
+~6 rounds). Then a packet goes A→I carrying nothing but its
+destination and a TTL, forwarded hop by hop on purely local lookups —
+and then the cable it used **gets cut**, the tables reconverge, and
+the next packet detours. The internet's self-healing (chapter 7),
+reproduced in 150 lines. Run a real `traceroute google.com` next to
+it and recognize everything.
+
+### Play 6 — morph an image with the FFT
+
+```bash
+gcc -Wall -O2 -o fft_morph fft_morph.c -lm && ./fft_morph
+```
+
+The full Cooley-Tukey FFT is **20 lines of C** in this file — the
+even/odd split and the twiddle knitting, exactly as in the 1965
+paper. Three acts, right in your terminal:
 
 1. **The race.** The transform computed from its definition (O(n²))
-   against the FFT (O(n log n)) on the same 4,096 samples: identical
-   output (the script asserts it), ~500× speed difference — and the
-   gap *widens* with n. This chapter's entire thesis in one assert.
-2. **The crossfade.** Mix the two images' spectra linearly,
-   transform back… and get an ordinary pixel crossfade. That's a
-   theorem materializing: the Fourier transform is *linear*, so mixing
-   recipes is exactly mixing pixels. (The script asserts this too —
-   the strongest kind of comment.)
+   against the FFT (O(n log n)) on the same 4,096 samples: printed
+   disagreement 0.000000000, speed difference ~900× — and the gap
+   *widens* with n. The chapter's entire thesis in one printout.
+2. **The crossfade.** Mix the two images' spectra linearly, transform
+   back… and get an ordinary pixel crossfade (the program prints the
+   worst-case difference: zero). A theorem materializing: the Fourier
+   transform is *linear*, so mixing recipes is exactly mixing pixels.
 3. **The morph.** Mix *magnitude* and *phase* separately — a
-   non-linear act — and the shapes genuinely melt: the X's energy
-   redistributes itself into a ring, passing through ghostly hybrids
-   a plain crossfade can't produce. Frames are animated as ASCII and
-   written to `morph_frames/*.pgm` (a 3-line-header image format —
-   open them in any viewer, or read `write_pgm` and know a complete
-   image format forever).
+   non-linear act — and the X genuinely melts into the O through
+   ghostly hybrids no crossfade can produce. Frames animate as ASCII
+   and land in `morph_frames/*.pgm` — an image format so simple this
+   file implements it in four lines (`write_pgm`): read it once and
+   know a complete image format forever.
 
-Things to try: morph two face photos (pass two files); keep only the
-lowest 5% of frequencies and discover you've invented blur — and most
-of JPEG; swap act 3's interpolation to magnitude-only (phase from image
-A throughout) and learn the classic lesson that **phase carries the
-shape** — A stays stubbornly recognizable under B's "texture."
+Things to try: edit `letter_X` into your own initial; zero all but
+the lowest 5% of frequencies before inverting and discover you've
+invented blur — and most of JPEG; keep phase from image A throughout
+(magnitude from B) and learn the classic lesson that **phase carries
+the shape**.
+
+## Why Big Tech interviews are an algorithms exam
+
+Every FAANG candidate asks it sooner or later, usually bitterly:
+*my day job is wiring APIs together — why am I being asked to balance
+a tree on a whiteboard?* Having walked this chapter, you can see the
+honest answer, which has three parts and one admission.
+
+**Scale turns constants into catastrophes.** At a billion users, the
+gap between O(n) and O(n log n) is not style — it's the electricity
+bill, and sometimes the product. A feed, a search box, a friend
+recommender that quietly does n² work doesn't fail in the demo; it
+fails at exactly the moment the company succeeds. The cautionary tale
+is everywhere once you can see it: *GTA Online* shipped with a loading
+screen that took six minutes, and for seven years the cause was an
+accidentally quadratic parser — rediscovered in 2021 by one impatient
+player with a profiler, fixed, load time cut 70%. Nobody at a planet-
+scale company wants to be that anecdote, so they filter for people who
+flinch at hidden n²s. These firms exist *because* of this chapter:
+Google's founding artifact is a graph algorithm (chapter 7), and its
+crawl, index and ranking are the structures in `play/c/` at planetary
+size.
+
+**It's the shared vocabulary of systems.** Behind every component an
+engineer touches at scale sits a named structure from this chapter:
+the database index is a B-tree (binary_tree.c with discipline), the
+cache is a hash table with an eviction policy, the message queue is
+the crawler's frontier, the load balancer is hashing, the router is
+Bellman-Ford. Engineers who share this vocabulary can discuss a
+design in minutes — "that's a heap, not a sorted list" is a complete
+argument. The interview checks you speak the language the design
+reviews are conducted in.
+
+**It's a testable proxy.** A 45-minute window can't observe what
+actually makes a good engineer (judgment over months, taste, debugging
+patience). Companies with millions of applicants need something
+short, language-neutral, and comparable across candidates — and a
+small algorithmic problem is the *least bad* such probe anyone has
+found: it shows reasoning under constraints, live, on a problem with
+a checkable answer.
+
+**The admission:** the system is gameable and partly games itself —
+an industry of pattern-memorization ("grind 300 LeetCode problems")
+has grown around it, measuring preparation as much as insight. Even
+insiders concede the absurdity: the author of Homebrew, software
+installed on millions of Macs, famously flunked a Google interview
+for not inverting a binary tree on a whiteboard. Both things are
+true: the exam is imperfect, *and* the material is the real,
+load-bearing core of the field — as this chapter has tried to show by
+building, not listing. If the interviews are in your future, the
+standard training ladder is: this chapter's code until it's yours,
+then [NeetCode's roadmap](https://neetcode.io/) /
+[LeetCode](https://leetcode.com/) organized by pattern (two pointers,
+sliding window, BFS/DFS, heaps — you now know why those are the
+patterns), with CLRS or Skiena below as reference. But notice what
+the grind optimizes for, and keep the difference in view: the
+companies are testing for the thing this chapter *is*, through a
+keyhole.
 
 ## The groundbreaking works
 
