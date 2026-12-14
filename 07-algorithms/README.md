@@ -1,6 +1,6 @@
-[Index](../README.md) | Previous: [05 Code: The Ladder of Languages](../05-code/README.md) | Next: [07 Networks & the Web](../07-internet/README.md)
+[Index](../README.md) | Previous: [06 The C Language](../06-c-language/README.md) | Next: [08 Networks & the Web](../08-internet/README.md)
 
-# Chapter 6 — Algorithms: the cost of computation
+# Chapter 7 — Algorithms: the cost of computation
 
 Chapter 2 settled what machines *can* compute; chapter 5 made it
 pleasant to tell them to. This chapter is the discipline born the moment
@@ -18,13 +18,14 @@ that made "analysis of algorithms" a science with theorems instead of
 folklore.
 
 One deliberate choice before we start: **everything in this chapter is
-written in C** — the groundbreaking language from chapter 5's ladder,
-nothing beyond the C standard library and the operating system's own
-system calls. Not nostalgia: data structures are *arrangements of
-memory*, and C is the language where memory is visible — every `malloc`
-is a plot of chapter 4's numbered cells, every pointer is an address
-you can print. Python would hide exactly the thing this chapter is
-about. (It's also the chapter where you'll feel why the FAANG
+written in C** — the language chapter 6 just taught you, nothing beyond
+the C standard library and the operating system's own system calls. Not
+nostalgia: data structures are *arrangements of memory*, and C is the
+language where memory is visible — every `malloc` is a plot of chapter
+4's numbered cells, every pointer is an address you can print. Python
+would hide exactly the thing this chapter is about. (From here to the
+end of the book, everything that is not modern AI stays in C; the
+neural chapters 10-11 return to Python, the field's de facto language.) (It's also the chapter where you'll feel why the FAANG
 companies interview the way they do — an essay on that below.)
 
 ### The high-school bridge
@@ -131,10 +132,10 @@ to reach it would have to pass through somewhere *even farther*. So a
 simple greedy rule — always take the locally nearest — is provably
 globally optimal, and the whole map is solved in roughly n log n
 steps. It runs today in every GPS, in internet routing (the packets of
-chapter 7 follow Dijkstra-descended routes), and in every video-game
+chapter 8 follow Dijkstra-descended routes), and in every video-game
 character that walks around a wall. It is also this chain's first
 taste of **optimization** — finding the minimum of something — which
-from chapter 8 onward becomes the only game in town: training a neural
+from chapter 9 onward becomes the only game in town: training a neural
 network is nothing but descending toward a minimum, step by locally
 best step.
 
@@ -169,7 +170,7 @@ nowhere is "algorithm and data structure are two sides of one design"
 plainer than here.
 
 A **web crawler** — the machine that feeds a search engine
-(chapter 7) and harvests LLM training data (chapter 10) — is BFS
+(chapter 8) and harvests LLM training data (chapter 11) — is BFS
 wearing work clothes: frontier queue, seen-set (a hash table of URLs),
 and "edges" that are discovered by *fetching the page over HTTP and
 reading its links*. Plus manners: a politeness delay per host, and
@@ -202,7 +203,7 @@ kills the packet, so a transient routing loop can't circulate one
 forever). No route, no reservation. Each router makes one local
 table-lookup and throws the packet at the next hop; the global path
 *emerges* from local decisions. Cut a cable and the gossip
-reconverges around the damage — the self-healing that chapter 7
+reconverges around the damage — the self-healing that chapter 8
 celebrates, seen here at the algorithmic bottom. Run `traceroute
 google.com` after playing with the simulator and watch your real
 packets hop.
@@ -237,7 +238,7 @@ a million-times-a-million and twenty-million — the difference between
 digital signal processing being a lecture-hall curiosity and being
 *inside every device you own*. (It also matters to this book's
 destination: the same "change representation until the problem gets
-easy" instinct is what chapter 9's networks automate, and GPU
+easy" instinct is what chapter 10's networks automate, and GPU
 libraries lean on FFTs to make convolution cheap.)
 
 ### Data structures: the shape of memory
@@ -253,7 +254,7 @@ next — chapter 5's LISP is built of these) inserts in two pointer
 writes, but reaching the middle costs a walk. A **hash table** runs a
 scrambling function on the key to *compute* where the value sits —
 O(1) lookup without even sorting; it's what a Python `dict` is, how a
-database finds a row, and how chapter 10's tokenizer finds "trans" in
+database finds a row, and how chapter 11's tokenizer finds "trans" in
 its vocabulary in constant time. Algorithm and data structure are two
 sides of one design: Dijkstra's method is only fast *because* a heap
 (a tree arranged so the minimum is always on top) hands it "nearest
@@ -292,7 +293,7 @@ experiment that proves its character:
 - **hash_table.c** — twelve city names thrown into eight buckets by
   djb2; collisions chain visibly, and `get("faro")` jumps straight to
   its bucket. This file is, at scale, a Python dict, a database
-  index, DNS, and chapter 10's tokenizer lookup.
+  index, DNS, and chapter 11's tokenizer lookup.
 - **binary_tree.c** — numbers inserted shuffled come out sorted (the
   in-order walk), search takes 4 comparisons where a scan takes 15 —
   and then the same values inserted *in order* collapse the tree into
@@ -349,7 +350,7 @@ frontier queue, hash-table seen-set (imported conceptually from
 `c/hash_table.c`), robots.txt honoured (watch it refuse `/private/`),
 indentation showing the ripple of depths. At the end it names the
 pages it never found — the orphans — and hands off, morally, to
-chapter 7's PageRank, whose input is exactly this crawl's output.
+chapter 8's PageRank, whose input is exactly this crawl's output.
 
 ### Play 5 — packet routing: Dijkstra without a map
 
@@ -363,7 +364,7 @@ way to globally optimal routing tables (distance-vector/Bellman-Ford,
 ~6 rounds). Then a packet goes A→I carrying nothing but its
 destination and a TTL, forwarded hop by hop on purely local lookups —
 and then the cable it used **gets cut**, the tables reconverge, and
-the next packet detours. The internet's self-healing (chapter 7),
+the next packet detours. The internet's self-healing (chapter 8),
 reproduced in 150 lines. Run a real `traceroute google.com` next to
 it and recognize everything.
 
@@ -416,7 +417,7 @@ accidentally quadratic parser — rediscovered in 2021 by one impatient
 player with a profiler, fixed, load time cut 70%. Nobody at a planet-
 scale company wants to be that anecdote, so they filter for people who
 flinch at hidden n²s. These firms exist *because* of this chapter:
-Google's founding artifact is a graph algorithm (chapter 7), and its
+Google's founding artifact is a graph algorithm (chapter 8), and its
 crawl, index and ranking are the structures in `play/c/` at planetary
 size.
 
@@ -503,7 +504,7 @@ keyhole.
 - 💰 Sedgewick's [Algorithms I & II](https://www.coursera.org/learn/algorithms-part1)
   (Coursera, free to audit) — Princeton's course, in Java.
 
-**Next:** [Chapter 7 — Networks & the web](../07-internet/), where
+**Next:** [Chapter 8 — Networks & the web](../08-internet/), where
 Dijkstra's routes start carrying packets, and the machines wire
 themselves into one network — accidentally generating the training data
-for chapter 10.
+for chapter 11.

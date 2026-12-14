@@ -243,9 +243,9 @@ int main(void) {
             printf(" %s", site_path[i]);
     printf("\n— the orphans, plus any page no chain of links reaches.\n");
     printf("A crawler finds only what something links to; that bias is in\n");
-    printf("your search results AND in LLM training data (chapter 10).\n");
+    printf("your search results AND in LLM training data (chapter 11).\n");
     printf("\nThe crawl's output (page -> links) is exactly PageRank's\n");
-    printf("input: chapter 7's pagerank.py starts where this file stops.\n");
+    printf("input: chapter 8's pagerank.c starts where this file stops.\n");
 
     kill(child, SIGTERM);
     waitpid(child, NULL, 0);

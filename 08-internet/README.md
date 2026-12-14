@@ -1,6 +1,6 @@
-[Index](../README.md) | Previous: [06 Algorithms](../06-algorithms/README.md) | Next: [08 Probability Learns](../08-statistics-ml/README.md)
+[Index](../README.md) | Previous: [07 Algorithms](../07-algorithms/README.md) | Next: [09 Probability Learns](../09-statistics-ml/README.md)
 
-# Chapter 7 — The network effect
+# Chapter 8 — The network effect
 
 Three layers, three decades:
 
@@ -15,7 +15,7 @@ Three layers, three decades:
    built the industrial web-crawling pipeline.
 
 This chapter is the unsung hero of the LLM story: **the web is the
-corpus.** GPT-class models (chapter 10) are trained mostly on crawled web
+corpus.** GPT-class models (chapter 11) are trained mostly on crawled web
 text ([Common Crawl](https://commoncrawl.org/) descends directly from the
 crawlers of this era). No web, no training data, no LLMs.
 
@@ -126,25 +126,31 @@ important pages, which are precisely the ones that won't link to junk
 (Play 2 lets you attempt the scam and watch it fail). To compute
 PageRank at all, Google had to download and store the whole web on its
 own machines — the **crawl** — and that pipeline, built for ranking,
-turned out to be the step that made chapter 10 possible: a copy of
+turned out to be the step that made chapter 11 possible: a copy of
 humanity's writing, machine-readable, in one place.
 
-## Play 1 — serve the web from one file
+## Play 1 — serve the web from one C file
 
 ```bash
-python3 play/tiny_server.py
+cd play
+gcc -Wall -O2 -o tiny_server tiny_server.c && ./tiny_server
 # then visit http://localhost:8000 in a browser, and also try:
 curl -v http://localhost:8000/hello
 ```
 
+(From chapter 6 onward the examples are C; this one is the four system
+calls — `socket`, `bind`, `listen`, `accept` — with nothing hidden.)
 The `-v` output shows the whole 1990 design, still running the world:
-`GET /hello`, `200 OK`, headers, blank line, page. It's text all the way
-down. Watch the server log each request; change the HTML; add a route.
+`GET /hello`, `200 OK`, headers, blank line, page. It's text all the
+way down — and the server prints every **raw request** it receives,
+so you see exactly what your browser says. Change the HTML; add a
+route; crash it with a 3000-byte path and then fix it (hint: the
+`%255s` in the `sscanf` is doing chapter 6's bounds discipline).
 
 ## Play 2 — PageRank on a web you control
 
 ```bash
-python3 play/pagerank.py
+gcc -Wall -O2 -o pagerank pagerank.c && ./pagerank
 ```
 
 A six-page "web" and the actual 1998 algorithm: a random surfer follows
@@ -179,5 +185,5 @@ a dozen iterations of multiply-and-add.
 - 📖 Hafner & Lyon, *Where Wizards Stay Up Late* — the ARPANET story.
 - 📖 Berners-Lee, *Weaving the Web* — first person.
 
-**Next:** [Chapter 8 — Probability learns](../08-statistics-ml/), where
+**Next:** [Chapter 9 — Probability learns](../09-statistics-ml/), where
 programs stop being written and start being *trained*.

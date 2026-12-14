@@ -5,7 +5,14 @@ hello1
 hello2
 hello.o
 hello_generated.s
-# chapter 6 compiled binaries
+# compiled binaries (chapters 6-9)
+pointers
+memory
+bounds
+tiny_server
+pagerank
+naive_bayes
+perceptron
 big_o_race
 dijkstra
 crawler
@@ -18,14 +25,14 @@ binary_tree
 *.pyc
 __pycache__/
 
-# generated frames (chapter 6)
+# generated frames (chapter 7)
 morph_frames/
 
 # training artifacts
-10-transformers-llms/play/shakespeare.txt
-10-transformers-llms/play/mini_gpt.pt
-09-deep-learning/play/data/
-09-deep-learning/play/animals.pt
+11-transformers-llms/play/shakespeare.txt
+11-transformers-llms/play/mini_gpt.pt
+10-deep-learning/play/data/
+10-deep-learning/play/animals.pt
 
 # environments
 .venv/

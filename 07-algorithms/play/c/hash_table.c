@@ -15,7 +15,7 @@
  *
  * This file is, at the appropriate scale, a Python dict, a Java
  * HashMap, a database index, DNS, and the tokenizer lookup in
- * chapter 10. It is the single most load-bearing structure in
+ * chapter 11. It is the single most load-bearing structure in
  * computing.
  */
 #include <stdio.h>

@@ -127,7 +127,7 @@ proposed law with *n* variables can be settled the same way by checking
 2ⁿ rows. Contrast school geometry, where a proof had to be *found*;
 here a proof can be *ground out*. This is the first mathematics in
 history where a machine with no understanding whatsoever can verify
-every theorem — remember that when you reach chapter 8, where machines
+every theorem — remember that when you reach chapter 9, where machines
 start *finding* the patterns too.
 
 ### Calculating with logic: the useful laws
@@ -251,7 +251,7 @@ Things to try:
   graphic novel; the gentlest possible on-ramp.
 - 📖 Hofstadter, *Gödel, Escher, Bach* — the classic deep dive into
   self-reference.
-- 📖 Gleick, *The Information* — this chapter through chapter 7 as
+- 📖 Gleick, *The Information* — this chapter through chapter 8 as
   narrative history.
 
 **Next:** [Chapter 2 — Theory of computation](../02-computation/), where

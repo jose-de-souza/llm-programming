@@ -1,6 +1,6 @@
-[Index](../README.md) | Previous: [07 Networks & the Web](../07-internet/README.md) | Next: [09 Neural Networks](../09-deep-learning/README.md)
+[Index](../README.md) | Previous: [08 Networks & the Web](../08-internet/README.md) | Next: [10 Neural Networks](../10-deep-learning/README.md)
 
-# Chapter 8 — Programs that are trained, not written
+# Chapter 9 — Programs that are trained, not written
 
 Everything before this chapter is *deterministic*: humans state rules,
 machines follow them. This chapter is the paradigm break: state **examples**,
@@ -17,9 +17,9 @@ and let the machine find the rules. Two roots, two centuries apart:
 Then the famous speed bump: Minsky & Papert's *Perceptrons* (1969) proved a
 single neuron can never learn XOR — a function you built from NANDs in
 chapter 3 — and funding froze for a decade. The fix (layers + backprop) is
-chapter 9. Markov had already shown in 1913, counting letter pairs in
+chapter 10. Markov had already shown in 1913, counting letter pairs in
 *Eugene Onegin*, that language yields to probability — the oldest ancestor
-of the language models in chapter 10.
+of the language models in chapter 11.
 
 ### The high-school bridge
 
@@ -116,9 +116,9 @@ accumulate negative weight, and pixels common to both get pushed both
 ways and stay near zero — *automatically discovering which pixels
 matter*. Rosenblatt proved a theorem, too: if any set of weights can
 separate the two classes, this rule **will find one** in finitely many
-mistakes. Run Play 2 and watch the error count hit zero; print the
-weights as a grid and you'll see the ghost of an X the machine was
-never shown.
+mistakes. Run Play 2 and watch the error count hit zero; it ends by
+printing the weights as the 5×5 grid they secretly are — the ghost of
+an X the machine was never shown.
 
 The fine print in that theorem — *if any set of weights can* — is where
 the story turns. A weighted-sum-plus-threshold draws a single straight
@@ -127,7 +127,7 @@ line through input space and calls one side yes, the other no. XOR
 diagonal from each other — no straight line separates them, ever.
 That's Minsky & Papert's 1969 observation; it froze funding for a
 decade, and its cure — stack the neurons in layers, train with
-calculus — is chapter 9.
+calculus — is chapter 10.
 
 ### Markov's hint, for later
 
@@ -138,37 +138,46 @@ knows only "the current letter" predicts the next one far better than
 chance. Chain such predictions and you can *generate* plausible text —
 Shannon plays exactly this game in his 1948 paper (chapter 4), watching
 longer contexts produce eerier English. A model that predicts the next
-symbol from context: hold that thought for chapter 10, where the context
-grows to thousands of words and the counting is replaced by chapter 9's
+symbol from context: hold that thought for chapter 11, where the context
+grows to thousands of words and the counting is replaced by chapter 10's
 networks.
 
 ## Play 1 — a 1763 theorem filters spam
 
 ```bash
-python3 play/naive_bayes.py
+cd play
+gcc -Wall -O2 -o naive_bayes naive_bayes.c -lm && ./naive_bayes
 ```
 
-Six training messages, word counting, Bayes' rule — and it classifies new
-messages with calibrated confidence. Add your own training lines, and
-try to fool it. This exact method guarded inboxes for a decade.
+Six training messages, word counting, Bayes' rule — and it classifies
+new messages with calibrated confidence. In C (chapter 6) the model's
+nature is undisguised: the whole "vocabulary" is an array of words
+with two integer counts each, and training is walking strings and
+incrementing integers — learning, at this scale, is bookkeeping. Add
+your own training lines, and try to fool it. This exact method
+guarded inboxes for a decade.
 
 ## Play 2 — one neuron learns to read
 
 ```bash
-python3 play/perceptron.py
+gcc -Wall -O2 -o perceptron perceptron.c && ./perceptron
 ```
 
-A perceptron with 25 inputs (the pixels of a noisy 5×5 image) learns to
-tell X from O. Watch the error count fall per epoch — the weights start
-random and end up *being* the knowledge. Nobody wrote an X-detector; it
-condensed out of examples. Things to try:
+A perceptron with 25 inputs (the pixels of a noisy 5×5 image) learns
+to tell X from O. Watch the error count fall per epoch — the weights
+start random and end up *being* the knowledge. Nobody wrote an
+X-detector; it condensed out of examples. And C makes the model's
+true size undisguisable: the entire "brain" is `double weights[25];
+double bias;` — 26 numbers, printed at the end as the 5×5 template
+grid they secretly are. (That stays true when 26 becomes 175 billion
+in chapter 11.) Things to try:
 
-- Print the trained weights as a 5×5 grid: you'll see a ghostly X of
-  positive weights. The neuron learned a template.
-- Add a third letter. One neuron can't do three classes — you'll need one
-  neuron per letter voting (do it! ~10 lines).
+- Add a third letter. One neuron can't do three classes — you'll need
+  one neuron per letter voting (do it! ~20 lines of C).
 - Try teaching it XOR of two inputs and watch it fail forever —
   Minsky & Papert, reproduced on your laptop.
+- Raise the noise from 2 flips to 6 and find the neuron's breaking
+  point.
 
 ## The groundbreaking works
 
@@ -201,6 +210,6 @@ condensed out of examples. Things to try:
 - 📖 Minsky & Papert, *Perceptrons* (1969) — the beautiful, notorious
   obstacle.
 
-**Next:** [Chapter 9 — Neural networks](../09-deep-learning/), where
+**Next:** [Chapter 10 — Neural networks](../10-deep-learning/), where
 layers and backpropagation fix the perceptron's blindness, and your
 laptop learns to read letters and recognize animals.

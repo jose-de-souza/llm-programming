@@ -22,7 +22,7 @@
  *  3. FAILURE. The cable in use gets cut; gossip resumes, tables
  *     reconverge, the next packet detours. Nobody is in charge — the
  *     network heals by local rules, which is the design goal
- *     (chapter 7) that let the internet grow without an operator.
+ *     (chapter 8) that let the internet grow without an operator.
  */
 #include <stdio.h>
 #include <string.h>

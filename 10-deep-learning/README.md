@@ -1,8 +1,8 @@
-[Index](../README.md) | Previous: [08 Probability Learns](../08-statistics-ml/README.md) | Next: [10 Transformers & LLMs](../10-transformers-llms/README.md)
+[Index](../README.md) | Previous: [09 Probability Learns](../09-statistics-ml/README.md) | Next: [11 Transformers & LLMs](../11-transformers-llms/README.md)
 
-# Chapter 9 — Layers: the perceptron grows up
+# Chapter 10 — Layers: the perceptron grows up
 
-The perceptron's XOR blindness (chapter 8) has a simple cure — stack
+The perceptron's XOR blindness (chapter 9) has a simple cure — stack
 neurons in **layers** — with a hard catch: how do you train the middle
 layers, whose "right answer" nobody knows? The answer is calculus's chain
 rule applied backwards through the network: **backpropagation**
@@ -30,7 +30,7 @@ religion: **follow the slope downhill.**
 
 ### Layers: why stacking fixes XOR
 
-Chapter 8 left the perceptron unable to learn XOR: one weighted vote
+Chapter 9 left the perceptron unable to learn XOR: one weighted vote
 draws one straight line, and XOR's yes-cases can't be fenced off by one
 line. But *you* built XOR in chapter 1 out of simpler operations — and
 the same works here. Let one neuron learn "x OR y," let another learn
@@ -60,7 +60,7 @@ produces a single number — big when wrong, small when right (the
 simplest: sum of squared differences between output and target). This
 turns learning into something cold and precise: **find the weights that
 minimize the loss.** Nothing else in the process knows or cares what
-the task "means" — recognizing letters, filtering spam and (chapter 10)
+the task "means" — recognizing letters, filtering spam and (chapter 11)
 speaking English are all the same activity, pushing one number
 downhill.
 
@@ -82,7 +82,7 @@ detail: too small and training crawls; too large and you leap across
 valleys and the loss *climbs*. (Play 1 lets you break it both ways.)
 Repeat the step thousands of times and the weights roll downhill into
 a valley of the landscape — a weight-setting that gets the training
-examples largely right. The perceptron rule from chapter 8 was this in
+examples largely right. The perceptron rule from chapter 9 was this in
 disguise, for one neuron; gradient descent is the generalization that
 needs no cleverness about the task, only slopes.
 
@@ -114,7 +114,7 @@ a short sum of already-computed numbers times the connecting weights;
 step back again, reusing those; and so on to the first layer. One
 forward pass (compute outputs), one backward pass (propagate rates),
 and *every* weight's slope is in hand — whether there are hundreds or,
-in chapter 10's models, billions. The whole algorithm is four lines of
+in chapter 11's models, billions. The whole algorithm is four lines of
 code, labeled `BACKPROP` in Play 1, and it is the training loop of
 every neural network in production today, GPT included: **forward,
 loss, backward, nudge, repeat.**
@@ -122,7 +122,7 @@ loss, backward, nudge, repeat.**
 So why did the 2012 revolution wait 26 years? Because each nudge is
 tiny and the passes are matrix multiplications by the million. Three
 scarcities had to lift: labeled examples by the million (the web,
-chapter 7, via ImageNet), hardware that multiplies matrices in bulk
+chapter 8, via ImageNet), hardware that multiplies matrices in bulk
 (GPUs — built to shade game pixels, which is *also* matrix math), and a
 network shape that didn't waste its weights on images. That last one:
 
@@ -151,7 +151,7 @@ The lesson AlexNet taught the field in one week of 2012: hand-crafted
 features — 40 years of them, from the cleverest people in computer
 vision — lost to features *learned from data*, the moment data and
 compute sufficed. "Stop engineering the knowledge; engineer the
-learning" is the sentence chapter 10 is built on.
+learning" is the sentence chapter 11 is built on.
 
 ## Play 1 — watch backprop read letters (numpy, 2 minutes)
 
@@ -187,7 +187,7 @@ judging the machine.
 The architecture is three `Conv2d` blocks: sliding learned filters. Layer
 1 learns edge detectors (nobody told it to), layer 2 textures, layer 3
 parts. This learned hierarchy is what beat 40 years of hand-engineered
-vision — and "don't hand-engineer, learn it" is the lesson chapter 10
+vision — and "don't hand-engineer, learn it" is the lesson chapter 11
 takes to its conclusion.
 
 ## The groundbreaking works
@@ -221,6 +221,6 @@ takes to its conclusion.
 - 🌐 [fast.ai](https://www.fast.ai/) and [d2l.ai](https://d2l.ai/) — free courses.
 - 💰 [Deep Learning Specialization](https://www.coursera.org/specializations/deep-learning) (Coursera).
 
-**Next:** [Chapter 10 — Transformers & LLMs](../10-transformers-llms/),
+**Next:** [Chapter 11 — Transformers & LLMs](../11-transformers-llms/),
 where the network learns the one task that contains all tasks: predict
 the next word.

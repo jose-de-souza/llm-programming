@@ -115,8 +115,8 @@ machine; the apps on it are tapes. And note the quiet corollary, which
 becomes chapter 4's headline: *the program and the data sit on the same
 tape*, as the same kind of marks. A program is data. (It can therefore
 be the **output** of another program — that's what a compiler is,
-chapter 5 — or the thing a search engine indexes, chapter 7, or the
-thing a model learns to write, chapter 10.)
+chapter 5 — or the thing a search engine indexes, chapter 8, or the
+thing a model learns to write, chapter 11.)
 
 ### The halting problem: what no machine can do
 
