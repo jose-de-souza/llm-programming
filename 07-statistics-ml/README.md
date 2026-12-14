@@ -1,3 +1,5 @@
+[Index](../README.md) | Previous: [06 Networks & the Web](../06-internet/README.md) | Next: [08 Neural Networks](../08-deep-learning/README.md)
+
 # Chapter 7 — Programs that are trained, not written
 
 Everything before this chapter is *deterministic*: humans state rules,

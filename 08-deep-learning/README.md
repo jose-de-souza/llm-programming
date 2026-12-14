@@ -1,3 +1,5 @@
+[Index](../README.md) | Previous: [07 Probability Learns](../07-statistics-ml/README.md) | Next: [09 Transformers & LLMs](../09-transformers-llms/README.md)
+
 # Chapter 8 — Layers: the perceptron grows up
 
 The perceptron's XOR blindness (chapter 7) has a simple cure — stack

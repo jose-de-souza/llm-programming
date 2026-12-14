@@ -1,3 +1,5 @@
+[Index](../README.md) | Previous: [03 Transistors & Hardware](../03-hardware/README.md) | Next: [05 Code: The Ladder of Languages](../05-code/README.md)
+
 # Chapter 4 — The stored-program computer
 
 Babbage designed one in the 1830s and Ada Lovelace wrote about programming

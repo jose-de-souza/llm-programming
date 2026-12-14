@@ -1,3 +1,5 @@
+[Index](../README.md) | Previous: [05 Code: The Ladder of Languages](../05-code/README.md) | Next: [07 Probability Learns](../07-statistics-ml/README.md)
+
 # Chapter 6 — The network effect
 
 Three layers, three decades:

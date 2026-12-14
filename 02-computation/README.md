@@ -1,3 +1,5 @@
+[Index](../README.md) | Previous: [01 Math & Formal Logic](../01-math-logic/README.md) | Next: [03 Transistors & Hardware](../03-hardware/README.md)
+
 # Chapter 2 — What "computable" means
 
 In 1936, before any computer existed, a 24-year-old Alan Turing answered

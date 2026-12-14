@@ -1,3 +1,5 @@
+[Index](../README.md) | Previous: [02 Theory of Computation](../02-computation/README.md) | Next: [04 The Stored-Program Computer](../04-computers/README.md)
+
 # Chapter 3 — Logic made of matter
 
 In December 1947, Bardeen and Brattain (in Shockley's group at Bell Labs)

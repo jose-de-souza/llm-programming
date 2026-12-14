@@ -1,3 +1,5 @@
+[Index](../README.md) | Previous: [04 The Stored-Program Computer](../04-computers/README.md) | Next: [06 Networks & the Web](../06-internet/README.md)
+
 # Chapter 5 — The ladder of languages
 
 Machine code works (you ran it in chapter 4) but humans can't think in it.

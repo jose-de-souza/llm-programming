@@ -1,3 +1,5 @@
+[Index](../README.md) | Next: [02 Theory of Computation](../02-computation/README.md)
+
 # Chapter 1 — Math becomes mechanical
 
 > *"We ought no longer to regard Logic as a part of Philosophy; it belongs

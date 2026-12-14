@@ -1,3 +1,5 @@
+[Index](../README.md) | Previous: [08 Neural Networks](../08-deep-learning/README.md)
+
 # Chapter 9 — Predict the next word
 
 The whole chain converges here. Shannon modelled language as probability
