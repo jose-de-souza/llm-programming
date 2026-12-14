@@ -1,6 +1,6 @@
-[Index](../README.md) | Previous: [06 Networks & the Web](../06-internet/README.md) | Next: [08 Neural Networks](../08-deep-learning/README.md)
+[Index](../README.md) | Previous: [07 Networks & the Web](../07-internet/README.md) | Next: [09 Neural Networks](../09-deep-learning/README.md)
 
-# Chapter 7 — Programs that are trained, not written
+# Chapter 8 — Programs that are trained, not written
 
 Everything before this chapter is *deterministic*: humans state rules,
 machines follow them. This chapter is the paradigm break: state **examples**,
@@ -17,9 +17,9 @@ and let the machine find the rules. Two roots, two centuries apart:
 Then the famous speed bump: Minsky & Papert's *Perceptrons* (1969) proved a
 single neuron can never learn XOR — a function you built from NANDs in
 chapter 3 — and funding froze for a decade. The fix (layers + backprop) is
-chapter 8. Markov had already shown in 1913, counting letter pairs in
+chapter 9. Markov had already shown in 1913, counting letter pairs in
 *Eugene Onegin*, that language yields to probability — the oldest ancestor
-of the language models in chapter 9.
+of the language models in chapter 10.
 
 ### The high-school bridge
 
@@ -127,7 +127,7 @@ line through input space and calls one side yes, the other no. XOR
 diagonal from each other — no straight line separates them, ever.
 That's Minsky & Papert's 1969 observation; it froze funding for a
 decade, and its cure — stack the neurons in layers, train with
-calculus — is chapter 8.
+calculus — is chapter 9.
 
 ### Markov's hint, for later
 
@@ -138,8 +138,8 @@ knows only "the current letter" predicts the next one far better than
 chance. Chain such predictions and you can *generate* plausible text —
 Shannon plays exactly this game in his 1948 paper (chapter 4), watching
 longer contexts produce eerier English. A model that predicts the next
-symbol from context: hold that thought for chapter 9, where the context
-grows to thousands of words and the counting is replaced by chapter 8's
+symbol from context: hold that thought for chapter 10, where the context
+grows to thousands of words and the counting is replaced by chapter 9's
 networks.
 
 ## Play 1 — a 1763 theorem filters spam
@@ -201,6 +201,6 @@ condensed out of examples. Things to try:
 - 📖 Minsky & Papert, *Perceptrons* (1969) — the beautiful, notorious
   obstacle.
 
-**Next:** [Chapter 8 — Neural networks](../08-deep-learning/), where
+**Next:** [Chapter 9 — Neural networks](../09-deep-learning/), where
 layers and backpropagation fix the perceptron's blindness, and your
 laptop learns to read letters and recognize animals.

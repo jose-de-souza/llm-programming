@@ -1,6 +1,6 @@
-[Index](../README.md) | Previous: [05 Code: The Ladder of Languages](../05-code/README.md) | Next: [07 Probability Learns](../07-statistics-ml/README.md)
+[Index](../README.md) | Previous: [06 Algorithms](../06-algorithms/README.md) | Next: [08 Probability Learns](../08-statistics-ml/README.md)
 
-# Chapter 6 — The network effect
+# Chapter 7 — The network effect
 
 Three layers, three decades:
 
@@ -15,7 +15,7 @@ Three layers, three decades:
    built the industrial web-crawling pipeline.
 
 This chapter is the unsung hero of the LLM story: **the web is the
-corpus.** GPT-class models (chapter 9) are trained mostly on crawled web
+corpus.** GPT-class models (chapter 10) are trained mostly on crawled web
 text ([Common Crawl](https://commoncrawl.org/) descends directly from the
 crawlers of this era). No web, no training data, no LLMs.
 
@@ -126,7 +126,7 @@ important pages, which are precisely the ones that won't link to junk
 (Play 2 lets you attempt the scam and watch it fail). To compute
 PageRank at all, Google had to download and store the whole web on its
 own machines — the **crawl** — and that pipeline, built for ranking,
-turned out to be the step that made chapter 9 possible: a copy of
+turned out to be the step that made chapter 10 possible: a copy of
 humanity's writing, machine-readable, in one place.
 
 ## Play 1 — serve the web from one file
@@ -179,5 +179,5 @@ a dozen iterations of multiply-and-add.
 - 📖 Hafner & Lyon, *Where Wizards Stay Up Late* — the ARPANET story.
 - 📖 Berners-Lee, *Weaving the Web* — first person.
 
-**Next:** [Chapter 7 — Probability learns](../07-statistics-ml/), where
+**Next:** [Chapter 8 — Probability learns](../08-statistics-ml/), where
 programs stop being written and start being *trained*.

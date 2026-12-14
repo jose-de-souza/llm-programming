@@ -1,4 +1,4 @@
-[Index](../README.md) | Previous: [04 The Stored-Program Computer](../04-computers/README.md) | Next: [06 Networks & the Web](../06-internet/README.md)
+[Index](../README.md) | Previous: [04 The Stored-Program Computer](../04-computers/README.md) | Next: [06 Algorithms](../06-algorithms/README.md)
 
 # Chapter 5 — The ladder of languages
 
@@ -104,7 +104,7 @@ software."
 Hold the chain in one hand: machine code is bytes in memory (ch. 4);
 bytes in memory are data; therefore programs can be assembled,
 compiled, interpreted, and *generated* by programs. Sixty years later a
-language model (ch. 9), trained on the web's accumulated text (ch. 6),
+language model (ch. 10), trained on the web's accumulated text (ch. 7),
 emits Python — and nothing in the stack below it needs to change,
 because to the machine, code was always just more text.
 
@@ -148,7 +148,7 @@ it's usually worth it.
 In `hello.lisp` and `hello.py`, note the last stunt: the program builds a
 piece of code as a data structure, then runs it. That loop — code is data
 — came from Turing via McCarthy, and it is why a 2020s language model
-(chapter 9) can *write programs*: to a computer, code was always just more
+(chapter 10) can *write programs*: to a computer, code was always just more
 text.
 
 ## The groundbreaking works
@@ -179,6 +179,7 @@ text.
   of technical writing.
 - 📖 Knuth, *TAOCP* — the reference shelf.
 
-**Next:** [Chapter 6 — Networks](../06-internet/), where the computers
-start talking to each other, and accidentally generate the training data
-for chapter 9.
+**Next:** [Chapter 6 — Algorithms](../06-algorithms/), where the question
+stops being "can the machine do it?" and becomes "can it do it before the
+sun burns out?" — and you morph one image into another with the century's
+most important algorithm.

@@ -70,8 +70,8 @@ engineering blueprint, and everything followed from it:
   so one machine runs anything (that's the universal machine, shipped);
 - programs can be **produced by programs** — a compiler (chapter 5) is
   just a program whose output bytes happen to be instructions;
-- programs can be **studied and indexed** like text (chapter 6), and
-  **learned and generated** like text (chapter 9);
+- programs can be **studied and indexed** like text (chapter 7), and
+  **learned and generated** like text (chapter 10);
 - and the same door swings the dark way: a program can overwrite
   another, or itself — most computer security is this one property,
   exploited.
@@ -177,11 +177,11 @@ reason stored-program was a big deal).
   [lovelace/lovelace-1843-notes-on-analytical-engine.pdf](lovelace/lovelace-1843-notes-on-analytical-engine.pdf).
   Note G contains what is usually called the first published program, and
   her remark that such an engine "might compose elaborate pieces of music"
-  — the first prediction of chapter 9, made 180 years early.
+  — the first prediction of chapter 10, made 180 years early.
 - **Shannon, "A Mathematical Theory of Communication" (1948)** —
   [shannon/shannon-1948-mathematical-theory-of-communication.pdf](shannon/shannon-1948-mathematical-theory-of-communication.pdf).
   Defines the bit, channel capacity — and, in section 3, models English
-  as a probabilistic sequence of symbols. Hold that thought until chapter 9.
+  as a probabilistic sequence of symbols. Hold that thought until chapter 10.
 
 ## Going deeper
 

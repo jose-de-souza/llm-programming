@@ -1,13 +1,13 @@
-[Index](../README.md) | Previous: [08 Neural Networks](../08-deep-learning/README.md)
+[Index](../README.md) | Previous: [09 Neural Networks](../09-deep-learning/README.md)
 
-# Chapter 9 — Predict the next word
+# Chapter 10 — Predict the next word
 
 The whole chain converges here. Shannon modelled language as probability
 (1948, chapter 4); Bengio made the model neural (2003); and in 2017 eight
 people at Google replaced recurrence with **attention** — every word
 directly consults every earlier word — in "Attention Is All You Need."
 The transformer trains in parallel on GPU farms (chapter 3's curve),
-eats the crawled web (chapter 6), and scales *predictably*: the scaling
+eats the crawled web (chapter 7), and scales *predictably*: the scaling
 laws (2020) showed loss falls as a clean power law in compute, data and
 parameters. GPT-3 (2020) showed that at sufficient scale, next-word
 prediction yields translation, arithmetic, and code **nobody trained it
@@ -18,7 +18,7 @@ tuned against it. That recipe is ChatGPT, Claude, Gemini.
 The punchline of the whole repository: an LLM is not "coded." The code —
 this chapter's `mini_gpt.py`, essentially — is a few hundred lines. The
 *behavior* lives in billions of learned weights: a program (chapter 5)
-that was trained (chapter 7), not written. Lovelace's 1843 "the Engine
+that was trained (chapter 8), not written. Lovelace's 1843 "the Engine
 might compose elaborate pieces of music" took 180 years to compile.
 
 ## The transformer, explained
@@ -29,10 +29,10 @@ Everything rests on one training objective, old enough that Markov
 (1913) and Shannon (1948) both played with it: **given the text so far,
 predict what comes next.** Take any sentence from the web, hide the
 last word, ask the model, compare, compute a loss, backprop, nudge,
-next sentence (chapter 8's loop, verbatim). The genius of the choice is
+next sentence (chapter 9's loop, verbatim). The genius of the choice is
 economic: the training data labels itself. No human annotates anything —
 every sentence ever written is an exam question with the answer key
-attached, so the web (chapter 6) is a billion-exercise textbook that
+attached, so the web (chapter 7) is a billion-exercise textbook that
 costs nothing to grade.
 
 Why would that produce intelligence-like behavior? Because predicting
@@ -51,11 +51,11 @@ single characters; in production models word-chunks (`transform` +
 up in a learned table and becomes an **embedding**: a list of a few
 hundred numbers that *is* the model's notion of that token. These
 coordinates are learned by backprop like every other weight, and
-chapter 8's word2vec already showed what such learned coordinates do:
+chapter 9's word2vec already showed what such learned coordinates do:
 related words drift close together, and directions become meanings
 (king − man + woman ≈ queen). The model's output is its next-token
 guess — not one word but a **probability for every token in the
-vocabulary** (softmax, the same move as chapter 8's letter-reader), so
+vocabulary** (softmax, the same move as chapter 9's letter-reader), so
 "The cat sat on the" yields mat 31%, floor 11%, …; generation = sample
 a token, append it, predict again. Every chatbot answer you've ever
 read was produced one token at a time by that loop.
@@ -64,7 +64,7 @@ read was produced one token at a time by that loop.
 
 The hard part of prediction is *context*. In "The keys to the cabinet
 **were**/was…", the verb must consult "keys", nine tokens back, and
-ignore "cabinet", two back. Pre-2017 models (RNNs, LSTMs — chapter 8's
+ignore "cabinet", two back. Pre-2017 models (RNNs, LSTMs — chapter 9's
 epilogue) read left to right, squeezing everything seen so far into one
 fixed-size running summary: by word 50, word 3 is a rumor. And the
 reading was inherently sequential — step 50 needs step 49 — so the
@@ -101,7 +101,7 @@ The full transformer is this, times everything: ~a hundred attention
 heads per layer so each can specialize, alternating with ordinary
 chapter-8 layers that digest what attention gathered; repeated for
 dozens of layers, so later layers attend over *already-contextualized*
-representations — re-description stacked on re-description, chapter 8's
+representations — re-description stacked on re-description, chapter 9's
 depth story at linguistic scale. And one structural note explains the
 "GPT" in the name: the attention is **masked** so each position may
 consult only its *past*. That makes every position of every sentence a

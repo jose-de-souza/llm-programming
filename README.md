@@ -1,6 +1,6 @@
 # From Math to LLMs
 
-**Nine steps from Boole's algebra to a GPT you train yourself — with the
+**Ten steps from Boole's algebra to a GPT you train yourself — with the
 original groundbreaking papers, and something to build or run in every
 chapter.**
 
@@ -28,10 +28,11 @@ when reading the original becomes a pleasure instead of a wall.
 | 3 | [Transistors & hardware](03-hardware/) | Shockley/Bardeen/Brattain 1947, Moore 1965 | **solder a 2-transistor LED flasher and a working NOT gate**; build an 8-bit adder out of NAND alone |
 | 4 | [The stored-program computer](04-computers/) | von Neumann 1945, Lovelace 1843 | **write an executable in raw hex machine code** and run it; drive a toy CPU cycle by cycle |
 | 5 | [Code: the ladder of languages](05-code/) | Hopper, Backus 1957, McCarthy 1960, Ritchie | run the *same* program in machine code, assembly, C, LISP and Python and count the ceremony |
-| 6 | [Networks & the web](06-internet/) | Cerf/Kahn 1974, Berners-Lee 1989, Brin/Page 1998 | serve a web page from 30 lines of code; run PageRank on a toy web |
-| 7 | [Probability learns](07-statistics-ml/) | Bayes 1763, Rosenblatt 1958 | build a spam filter from a 1763 theorem; train a one-neuron perceptron to read X vs O |
-| 8 | [Neural networks](08-deep-learning/) | Rumelhart/Hinton/Williams 1986, AlexNet 2012 | **train a from-scratch network to read letters** (every line of backprop visible), then **a CNN that recognizes animals in photos** |
-| 9 | [Transformers & LLMs](09-transformers-llms/) | Vaswani 2017, GPT-2/3, InstructGPT 2022 | **train a real GPT on your laptop and chat with it** |
+| 6 | [Algorithms: the cost of computation](06-algorithms/) | Dijkstra 1959, Hoare 1961, Cooley/Tukey 1965, Knuth 1968 | *feel* big-O in a search-and-sort race; find shortest paths like a GPS; **morph one image into another with the FFT** |
+| 7 | [Networks & the web](07-internet/) | Cerf/Kahn 1974, Berners-Lee 1989, Brin/Page 1998 | serve a web page from 30 lines of code; run PageRank on a toy web |
+| 8 | [Probability learns](08-statistics-ml/) | Bayes 1763, Rosenblatt 1958 | build a spam filter from a 1763 theorem; train a one-neuron perceptron to read X vs O |
+| 9 | [Neural networks](09-deep-learning/) | Rumelhart/Hinton/Williams 1986, AlexNet 2012 | **train a from-scratch network to read letters** (every line of backprop visible), then **a CNN that recognizes animals in photos** |
+| 10 | [Transformers & LLMs](10-transformers-llms/) | Vaswani 2017, GPT-2/3, InstructGPT 2022 | **train a real GPT on your laptop and chat with it** |
 
 ## Quick start
 
@@ -41,26 +42,29 @@ python3 01-math-logic/play/boolean_algebra.py
 python3 02-computation/play/turing_machine.py
 python3 03-hardware/play/nand_computer.py
 python3 04-computers/play/toy_cpu.py
-python3 06-internet/play/pagerank.py
-python3 07-statistics-ml/play/perceptron.py
+python3 06-algorithms/play/big_o_race.py
+python3 06-algorithms/play/dijkstra.py
+python3 07-internet/play/pagerank.py
+python3 08-statistics-ml/play/perceptron.py
 
 # run raw machine code (chapter 4 explains every byte)
 cd 04-computers/play
 xxd -r -p hello.hex > hello && chmod +x hello && ./hello
 
-# the neural chapters (numpy, then pytorch)
+# numpy from here on
 pip install numpy
-python3 08-deep-learning/play/letters_nn.py
+python3 06-algorithms/play/fft_morph.py
+python3 09-deep-learning/play/letters_nn.py
 pip install torch torchvision
-python3 08-deep-learning/play/animals_cnn.py
-python3 09-transformers-llms/play/mini_gpt.py train   # then: chat
+python3 09-deep-learning/play/animals_cnn.py
+python3 10-transformers-llms/play/mini_gpt.py train   # then: chat
 ```
 
 ## The primary sources
 
 Every chapter directory contains the era's landmark publications as PDF,
 named `author-year-title.pdf`, each listed and put in context in the
-chapter README. Two could not be mirrored (noted in chapters 7 and 8); a
+chapter README. Three could not be mirrored (noted in chapters 6, 8 and 9); a
 re-download script for everything is in [scripts/download-sources.sh](scripts/download-sources.sh).
 
 > **A note on rights:** the papers are included for study convenience.
