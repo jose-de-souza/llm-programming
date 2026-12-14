@@ -321,6 +321,10 @@ out in **years**; Quicksort does it in under a minute. Things to try:
 - Change Quicksort's pivot from the middle to the first element and
   feed it an already-sorted array — the famous O(n²) worst case,
   hiding in the "easiest" input.
+- Graduation exercise: re-implement chapter 4's `toy_cpu.py` in C —
+  you now know everything it needs (an array for memory, a loop for
+  fetch-decode-execute), and the machine simulating itself one
+  language-level down is this book's whole plot in one program.
 
 ### Play 3 — shortest paths, like a GPS
 
