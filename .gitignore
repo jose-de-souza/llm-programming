@@ -1,0 +1,19 @@
+# build artifacts from the playground
+hello
+hello0
+hello1
+hello2
+hello.o
+hello_generated.s
+*.pyc
+__pycache__/
+
+# training artifacts
+09-transformers-llms/play/shakespeare.txt
+09-transformers-llms/play/mini_gpt.pt
+08-deep-learning/play/data/
+08-deep-learning/play/animals.pt
+
+# environments
+.venv/
+venv/
