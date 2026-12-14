@@ -25,13 +25,192 @@ In Boole's algebra **every theorem can be proven by exhaustive checking**,
 which means a machine with no understanding can do mathematics. That is
 the seed of everything else in this repository.
 
-Two generations later the stakes rose. Frege (1879) built a complete
-symbolic language for *all* mathematical reasoning; Hilbert asked (1928)
-whether a mechanical procedure could decide every mathematical question;
-and Gödel (1931) proved it cannot — using the trick of encoding statements
-as numbers, so arithmetic could talk about itself. Gödel's negative answer
-required making "mechanical procedure" precise, and that job (chapter 2)
-accidentally invented computer science.
+## Boolean algebra, explained
+
+### Propositions and truth values
+
+Boole's starting observation is that a sentence like *"it is raining"* is
+either true or false, and that this is the **only** property of the
+sentence that logic cares about. Its topic, its grammar, its poetry — all
+irrelevant. So replace every sentence by a single symbol, say `x`, whose
+value is **1 if the sentence is true and 0 if it is false**. A sentence
+reduced this way is called a *proposition*, and the 0-or-1 value is its
+*truth value*.
+
+This is a brutal compression, and that is the point. Once sentences are
+numbers, *reasoning about sentences* becomes *calculating with numbers* —
+and calculation, unlike reasoning, does not require understanding.
+
+### The three operations
+
+Compound sentences are built from simple ones with the words **not**,
+**and**, **or**. Each of these becomes an operation on truth values:
+
+**NOT** (written `¬x`, or in Boole's arithmetic style `1 − x`) flips the
+value. If *"it is raining"* is true (1), *"it is **not** raining"* is
+false (0), and vice versa. There is nothing more to it:
+
+| `x` | `¬x` |
+|:-:|:-:|
+| 0 | 1 |
+| 1 | 0 |
+
+**AND** (written `x ∧ y`, arithmetically `x·y`) is true only when *both*
+parts are true. *"It is raining **and** it is cold"* commits you to both;
+one false part sinks the whole sentence. Notice the arithmetic actually
+works: the only way a product of 0s and 1s equals 1 is if every factor
+is 1.
+
+| `x` | `y` | `x ∧ y` |
+|:-:|:-:|:-:|
+| 0 | 0 | 0 |
+| 0 | 1 | 0 |
+| 1 | 0 | 0 |
+| 1 | 1 | 1 |
+
+**OR** (written `x ∨ y`) is true when *at least one* part is true —
+including when both are. This trips people up because everyday "or" is
+often exclusive ("soup or salad" means not both). Logic's OR is
+inclusive; the exclusive version gets its own name below.
+
+| `x` | `y` | `x ∨ y` |
+|:-:|:-:|:-:|
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 1 |
+
+These little tables are called **truth tables**, and they are the
+central tool of the whole subject: a truth table *is* the meaning of an
+operation. Two expressions with the same truth table are the same thing
+in logic, no matter how differently they are written — just as `2+2`
+and `2·2` are the same number.
+
+One more operation deserves a name now because the rest of the book
+leans on it. **XOR** (exclusive or, `x ⊕ y`) is true when the parts
+*differ* — "one or the other but not both":
+
+| `x` | `y` | `x ⊕ y` |
+|:-:|:-:|:-:|
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 0 |
+
+Look at that table again: it is **one-bit addition**. 1+1 = 2, which in
+binary is `10` — a 0 in this column, carry the 1. XOR gives the sum bit
+and AND gives the carry bit, and that observation (Shannon's, chapter 2)
+is why a pile of logic gates can do arithmetic (chapter 3). Addition is
+not something extra a computer knows; it *is* logic.
+
+### Proving things by exhaustion
+
+Here is a claimed law of logic, one of **De Morgan's laws**:
+
+> *not (x and y)* is the same as *(not x) or (not y)*.
+
+In words: "they're not both guilty" means "at least one of them is
+innocent." Plausible — but in logic you never have to settle for
+plausible. There are two variables, each 0 or 1, so there are exactly
+**four** possible worlds. Check them all:
+
+| `x` | `y` | `x ∧ y` | `¬(x ∧ y)` | | `¬x` | `¬y` | `¬x ∨ ¬y` |
+|:-:|:-:|:-:|:-:|---|:-:|:-:|:-:|
+| 0 | 0 | 0 | **1** | | 1 | 1 | **1** |
+| 0 | 1 | 0 | **1** | | 1 | 0 | **1** |
+| 1 | 0 | 0 | **1** | | 0 | 1 | **1** |
+| 1 | 1 | 1 | **0** | | 0 | 0 | **0** |
+
+The two bold columns are identical, so the two expressions are equal —
+**proved**, with no cleverness, no insight, no flash of genius. Any
+proposed law with *n* variables can be settled the same way by checking
+2ⁿ rows. Contrast school geometry, where a proof had to be *found*;
+here a proof can be *ground out*. This is the first mathematics in
+history where a machine with no understanding whatsoever can verify
+every theorem — remember that when you reach chapter 7, where machines
+start *finding* the patterns too.
+
+### Calculating with logic: the useful laws
+
+Because Boolean expressions are just expressions, they can be
+*rearranged* like school algebra, and most of the familiar rules carry
+over (every one of these is provable by the truth-table method above):
+
+| law | AND form | OR form |
+|---|---|---|
+| commutative | `x ∧ y = y ∧ x` | `x ∨ y = y ∨ x` |
+| associative | `(x ∧ y) ∧ z = x ∧ (y ∧ z)` | same with ∨ |
+| distributive | `x ∧ (y ∨ z) = (x ∧ y) ∨ (x ∧ z)` | `x ∨ (y ∧ z) = (x ∨ y) ∧ (x ∨ z)` ← no ordinary-algebra analogue! |
+| identity | `x ∧ 1 = x` | `x ∨ 0 = x` |
+| annihilator | `x ∧ 0 = 0` | `x ∨ 1 = 1` |
+| **idempotence** | `x ∧ x = x` | `x ∨ x = x` |
+| complement | `x ∧ ¬x = 0` (contradiction) | `x ∨ ¬x = 1` (excluded middle) |
+| De Morgan | `¬(x ∧ y) = ¬x ∨ ¬y` | `¬(x ∨ y) = ¬x ∧ ¬y` |
+
+Idempotence is the law Boole himself made the cornerstone: written
+arithmetically it says `x·x = x`, i.e. **x² = x** — an equation that
+ordinary numbers satisfy only for 0 and 1. Boole read that backwards:
+the algebra of thought *is* ordinary algebra, restricted to exactly the
+numbers for which `x² = x` holds. That one equation is why this chapter
+could open with a high-school bridge at all.
+
+What are the laws *for*? Simplification. Take this condition:
+
+> alarm = (door open AND night) OR (door open AND night AND motion)
+
+Let `d` = door open, `n` = night, `m` = motion: `(d ∧ n) ∨ (d ∧ n ∧ m)`.
+Factor out `d ∧ n` using distributivity: `(d ∧ n) ∧ (1 ∨ m)`. But
+`1 ∨ m = 1` (annihilator), and `(d ∧ n) ∧ 1 = d ∧ n` (identity). So the
+whole thing is just **`d ∧ n`** — the motion sensor was logically
+irrelevant, and the algebra found that out mechanically. This law, by
+the way, has a name — **absorption**: `x ∨ (x ∧ y) = x`. Do this with
+three symbols and it's a party trick; do it with the millions of gate
+expressions in a CPU design and it is an industry (it's called *logic
+synthesis*, and it is how chips are designed today — by exactly these
+rewrite rules, applied by programs).
+
+### One operation to rule them all
+
+A striking consequence of the laws: you don't need all three operations.
+De Morgan lets you build OR out of AND and NOT (`x ∨ y = ¬(¬x ∧ ¬y)`),
+so {AND, NOT} suffices. One can go further. Define **NAND** ("not and"):
+`x NAND y = ¬(x ∧ y)`. Then:
+
+- `¬x = x NAND x` — (by idempotence, `x ∧ x = x`, so NANDing a thing
+  with itself just negates it);
+- `x ∧ y = ¬(x NAND y) = (x NAND y) NAND (x NAND y)`;
+- and OR follows via De Morgan: `x ∨ y = (¬x) NAND (¬y)`.
+
+So **every logical expression whatsoever can be written using only
+NAND**. This sounds like a curiosity and is actually the economic
+foundation of the computer industry: a factory that can mass-produce
+*one* reliable two-input device can build anything (a NAND is two
+transistors — you will solder the equivalent in chapter 3, and build an
+adder from nothing but `nand()` in this chapter's code).
+
+### Where it cracked: Frege, Hilbert, Gödel
+
+Boole mechanized the logic of *whole propositions*, but can't express
+the inner structure of "**every** number has a successor" — the word
+*every* ranges over infinitely many cases, so no finite truth table can
+check it. Frege (1879) fixed that by adding **quantifiers** (∀ "for
+all", ∃ "there exists"), producing a symbolic language strong enough to
+state all of mathematics. Hilbert then asked the natural question
+(1928): is there a mechanical procedure — truth-table-like, no insight
+required — that decides *every* statement in such a language?
+
+Gödel (1931) answered no, with a trick you can run yourself in this
+chapter's second script: assign every symbol a number, then encode a
+whole formula as a single (enormous) integer, so that *statements about
+numbers can refer to statements* — including themselves. Gödel built a
+statement that, decoded, says "this statement is unprovable," and the
+trap snaps shut: if it's provable the system proves a falsehood, and if
+it's unprovable it is a truth the system cannot reach. Either way, no
+mechanical procedure settles everything.
+
+Notice what the negative result *required*: a precise definition of
+"mechanical procedure." Supplying one is the subject of chapter 2, and
+the definition turned out to be a design for a computer.
 
 ## Play
 

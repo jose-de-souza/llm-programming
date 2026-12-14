@@ -11,6 +11,129 @@ circuit recipes (chapter 2) are things you can hold. Kilby and Noyce put
 many on one chip (1958-59); Moore observed the count doubling on schedule
 (1965); everything since has been that curve.
 
+## The transistor, explained
+
+### The problem: a switch that switches switches
+
+Chapter 2 ended with Shannon's recipe: logic gates plus memory give you
+a computer. A gate needs a **switch controlled by a signal** — not by a
+finger. A light switch won't do: something *electrical* must do the
+pressing, so that the output of one switch can press the next, and
+circuits can be chained indefinitely. Before 1947 there were two such
+devices. The **relay** (an electromagnet pulling a metal contact
+closed) is slow — mechanical, milliseconds — and wears out. The
+**vacuum tube** is fast but is essentially a light bulb: hot, hungry,
+and burning out constantly (ENIAC's 18,000 tubes failed every day or
+two). The transistor is the same idea — a current controlling a current
+— with **no moving parts and nothing hot**: just electrons steered
+inside a solid crystal. That is the entire headline, and it is enough
+to change everything, because a device with no moving parts can be made
+small. Absurdly small. A relay is a centimeter; a modern transistor is
+~50 atoms across; your laptop's CPU holds more transistors than there
+are neurons in your brain, switching billions of times a second.
+
+### How it works, without the quantum mechanics
+
+Silicon (and germanium, used in 1947) is a **semiconductor**: normally a
+poor conductor, but *adjustably* so. Sprinkle in a few atoms of
+phosphorus (which has one electron more than silicon) and the crystal
+gains loose electrons that can carry current — that's **n-type**
+("negative carriers"). Sprinkle in boron (one electron fewer) and the
+crystal gains *holes* — electron vacancies that behave like mobile
+positive charges — **p-type**. Dope a single crystal in a sandwich,
+**n-p-n**, and you get the kind of transistor used in this chapter's
+projects. Its three layers get three terminals:
+
+- **collector** (C) — one slice of n-type bread,
+- **base** (B) — the thin p-type filling,
+- **emitter** (E) — the other slice of bread.
+
+Where n meets p, electrons and holes near the border annihilate each
+other, leaving thin **depletion zones** — insulating no-man's-lands — at
+both junctions. So by default, **no current can pass from collector to
+emitter**: the sandwich contains two back-to-back one-way barriers.
+That's the switch, OFF.
+
+Now feed a small current *into the base* (conventionally: current in at
+B, out at E). This floods the thin p-layer with carriers, collapsing the
+barrier, and because the base layer is deliberately made *very* thin,
+the electrons pouring in from the emitter overwhelmingly shoot straight
+through it into the collector. The barrier between C and E effectively
+vanishes: the switch is ON. Remove the base current and the depletion
+zones re-form within nanoseconds: OFF again.
+
+The ratio is the magic. In a 2N2222, 1 unit of base current permits
+roughly 100–300 units of collector current — a small signal commanding a
+large one. Used proportionally, that's an **amplifier** (radio, hearing
+aids — the application Bell Labs actually wanted). Used at the
+extremes — base current either zero or plenty — it's a **switch**, and
+the extremes have names: **cutoff** (no base current, C–E blocked, a 0)
+and **saturation** (ample base current, C–E conducting almost like a
+wire, a 1). Digital electronics is the discipline of never lingering in
+between.
+
+### From switch to gate: read the NOT circuit
+
+Now you can read Project A's schematic below like a sentence. The
+collector resistor (1 kΩ) connects the collector up to +9 V; the output
+is taken at the collector; the input drives the base through 10 kΩ.
+Two cases:
+
+- **Input 0** (button open): no base current → transistor in cutoff →
+  the path through the transistor is blocked. Nothing pulls the
+  collector node down, so the 1 kΩ resistor holds it near **+9 V**.
+  Output = 1 (and the LED hanging on that node lights).
+- **Input 1** (button pressed): base current flows → saturation → the
+  transistor is now a closed switch from collector to ground, yanking
+  the collector node down to nearly **0 V**. Output = 0; LED dark.
+
+Input 1 → output 0, input 0 → output 1: the circuit *computes* ¬x.
+The two resistors are not decoration, and their values teach the two
+practical rules of the trade: the **10 kΩ base resistor** limits the
+base current (the base-emitter junction, left to itself, would gulp
+current and burn out — 9 V across 10 kΩ gives a gentle ~0.9 mA, plenty
+to saturate); the **1 kΩ collector resistor** limits the collector
+current when the transistor is on (otherwise it would short the
+battery through itself).
+
+And here is the payoff of chapter 1's NAND result: put **two** of these
+transistors in series — collector-to-emitter stacked, each with its own
+base input, one shared collector resistor — and the output is pulled
+low only when *both* inputs are on. Output = ¬(a ∧ b) = **a NAND b**.
+Two transistors per NAND, NAND builds everything, therefore two
+transistors build everything. When this chapter's code reports that an
+8-bit adder took N NAND gates, 2N is the transistor count; a few
+hundred for addition, billions for a CPU, and every single one is the
+same three-layer sandwich doing cutoff-or-saturation.
+
+### Memory and time: the other two ingredients
+
+A computer also needs to *store* bits and to *march in step*. Both fall
+out of the same trick: **feedback** — wire two inverters so each one's
+output feeds the other's input. The pair has exactly two stable
+arrangements (A on & B off, or A off & B on): it *remembers which*,
+indefinitely, and that is one bit of RAM (a **flip-flop**). Project B
+below is this circuit's show-off cousin: two cross-coupled transistor
+switches that are *prevented* from settling, by putting capacitors in
+the cross-links.
+
+A **capacitor** is two metal plates separated by an insulator: it
+stores charge like a tiny rechargeable battery, filling and emptying
+through whatever resistance feeds it. The product R·C (resistance ×
+capacitance) has units of **seconds** and is called the *time
+constant*: 47 kΩ × 10 µF ≈ 0.5 s. In Project B each capacitor, freshly
+yanked low, must recharge through a 47 kΩ resistor before the
+transistor it controls can switch back on — so the pair flips, flops,
+flips, at a rate set entirely by R·C. Congratulations: that is a
+**clock**, the metronome that sequences every step a CPU takes. When a
+spec sheet says "3 GHz," it is bragging about a very fast descendant of
+the blinker you are about to solder (the pendulum nowadays is a quartz
+crystal — more stable — but the role is identical).
+
+Switch (gate), feedback (memory), RC (clock): with these three ideas
+the rest of the machine is quantity, and quantity is what Moore's 1965
+paper is about.
+
 ## Play (software): arithmetic out of a single gate
 
 ```bash

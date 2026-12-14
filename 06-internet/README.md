@@ -19,6 +19,116 @@ corpus.** GPT-class models (chapter 9) are trained mostly on crawled web
 text ([Common Crawl](https://commoncrawl.org/) descends directly from the
 crawlers of this era). No web, no training data, no LLMs.
 
+## The network, explained
+
+### Packets: the un-phone-call
+
+The telephone network, the obvious model to copy in 1970, worked by
+**circuits**: for the duration of a call, a physical path of wires was
+reserved end to end for you, idle silences included. Computer traffic is
+bursty — a request, a pause, a reply — so reserving a line wastes almost
+all of it. The alternative (Baran, Davies, and the ARPANET): chop every
+message into **packets** of at most ~1500 bytes, each stamped with its
+destination address, and let each one find its own way. Routers in the
+middle hold no reservations and know nothing about your conversation;
+each just reads a packet's address and forwards it one hop in roughly
+the right direction, like a postal sorting office. Packets from
+thousands of conversations interleave on the same wires; if a router
+dies, the next packets simply route around it. The price is a new kind
+of unreliability — packets can arrive late, out of order, duplicated,
+or not at all — and the signature move of internet engineering is
+*accepting* that chaos at the bottom and repairing it higher up.
+
+### TCP/IP: a layer cake, with repair in the middle
+
+Cerf and Kahn's 1974 insight was to split the job in two:
+
+- **IP** (Internet Protocol) does only addressing-and-forwarding of
+  single packets, with **no promises** — "best effort." Because it
+  demands so little, *anything* can carry it: copper, fiber, radio,
+  satellite. That minimalism is what lets networks of different
+  ownership and technology interconnect into an inter-net, with nobody
+  in charge of the whole.
+- **TCP** (Transmission Control Protocol) runs only in the two end
+  computers — the middle of the network never sees it — and
+  manufactures reliability out of IP's chaos: it numbers every byte,
+  the receiver acknowledges what arrived, the sender re-sends what
+  isn't acknowledged in time, and the numbering lets the receiver
+  reassemble everything in order and discard duplicates. Programs above
+  TCP see a clean, ordered stream of bytes, as if a dedicated wire
+  existed. It's a *simulation* of the telephone circuit, rebuilt in
+  software at the edges.
+
+Layering is the deep lesson, and it should feel familiar: each layer is
+an abstraction built on a messier one below, exactly like chapter 5's
+ladder of languages. When you load a page, HTTP rides on TCP, TCP on
+IP, IP on whatever wire or radio is handy — and each layer can be
+redesigned without disturbing the others (the web didn't ask the
+routers' permission to exist).
+
+### The web: three small inventions on top
+
+By 1989 the internet moved bytes between any two machines, but
+information lived in incompatible silos: every system had its own login,
+format, and software. Berners-Lee's proposal (written to manage CERN's
+documentation, cover-sheet verdict: *"vague but exciting"*) added three
+deliberately thin standards:
+
+- the **URL** — one universal naming scheme for any document anywhere:
+  protocol, machine, path (`http://host/page`). Humble, and arguably
+  the most consequential of the three: one global namespace for
+  knowledge.
+- **HTML** — a text format whose one essential feature is the link: "the
+  words 'see here' point at *this URL*." Documents could now cite each
+  other across the planet, clickably.
+- **HTTP** — a protocol so simple it fits in a sentence: the client
+  opens a TCP connection and sends `GET /page`; the server replies with
+  a status line (`200 OK`, or the famous `404 Not Found`), some
+  headers, a blank line, and the document. In plain readable text. Run
+  Play 1 below with `curl -v` and you will watch, byte for byte,
+  the exchange this paragraph just described — it has barely changed
+  since 1990.
+
+Note what's *missing*: no central registry of pages, no quality control,
+no fees, no permission. Anyone could serve, anyone could link. That
+openness is why it grew like nothing before it — and why, within a
+decade, its size created a new problem.
+
+### PageRank: importance as probability
+
+By 1998 the web had ~25 million pages. Keyword search alone drowns: ten
+thousand pages contain your words — which first? Early engines ranked by
+word frequency, which page authors promptly gamed (invisible repeated
+keywords, etc.). Brin and Page's move: stop trusting what a page *says
+about itself*; trust what **other pages say about it**, in the one
+signal that's expensive to fake at scale — the links. A link is a vote.
+But not an equal vote: a link *from an important page* counts more.
+That's circular — importance defined by importance — and the circle is
+exactly what the math resolves.
+
+Picture a **random surfer** who starts anywhere and forever clicks a
+random link on whatever page they're on (with a small twist: ~15% of
+the time they get bored and jump to a page chosen completely at
+random — that detour keeps them from being trapped in dead ends). A
+page's **PageRank is the fraction of eternity the surfer spends on
+it.** Mathematically you find it by iteration: start every page equal;
+then repeatedly let each page split its current rank among the pages
+it links to, collect, and repeat. Rank flows along links like water
+finding level, and after a few dozen rounds the numbers stop changing —
+they *converge* to the answer (the fixed point; in linear-algebra
+language, an eigenvector, computed by exactly this
+"multiply-and-repeat" — the same operation, it turns out, that chapters
+8-9 spend billions of: multiply a vector by a matrix, repeat).
+
+The self-referential definition became a self-correcting defense:
+making a page *look* important now requires links from genuinely
+important pages, which are precisely the ones that won't link to junk
+(Play 2 lets you attempt the scam and watch it fail). To compute
+PageRank at all, Google had to download and store the whole web on its
+own machines — the **crawl** — and that pipeline, built for ranking,
+turned out to be the step that made chapter 9 possible: a copy of
+humanity's writing, machine-readable, in one place.
+
 ## Play 1 — serve the web from one file
 
 ```bash

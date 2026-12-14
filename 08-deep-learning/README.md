@@ -26,6 +26,133 @@ error with respect to *every* weight can be computed by one backward sweep.
 "Training" = nudge each weight against its derivative. That's the whole
 religion: **follow the slope downhill.**
 
+## Neural networks, explained
+
+### Layers: why stacking fixes XOR
+
+Chapter 7 left the perceptron unable to learn XOR: one weighted vote
+draws one straight line, and XOR's yes-cases can't be fenced off by one
+line. But *you* built XOR in chapter 1 out of simpler operations — and
+the same works here. Let one neuron learn "x OR y," let another learn
+"x AND y," and let a third neuron take *those two outputs* as its
+inputs and compute "first but not second." Each of the three draws only
+a straight line, yet the composite is XOR. That's a **layered network**:
+the first layer re-describes the input in new terms, and the next layer
+draws its line in *that* new space, where the problem has become
+linearly separable. Stack more layers and each one gets to re-describe
+the output of the last — from pixels, to edges, to shapes, to "cat."
+Depth is a hierarchy of re-descriptions, which is why the field is
+called *deep* learning.
+
+One technicality makes the stack worth more than one layer: between
+layers, each neuron's weighted sum is passed through a simple bent
+function (the favorite, **ReLU**, couldn't be humbler: negatives become
+0, positives pass through). Without the bend, algebra collapses any
+stack of weighted sums into one weighted sum — a deep *linear* network
+is secretly a perceptron. The kink is what the entire representational
+power hangs on.
+
+### Loss: one number to say how wrong you are
+
+To improve, you must measure. A **loss function** compares the
+network's outputs over training examples with the right answers and
+produces a single number — big when wrong, small when right (the
+simplest: sum of squared differences between output and target). This
+turns learning into something cold and precise: **find the weights that
+minimize the loss.** Nothing else in the process knows or cares what
+the task "means" — recognizing letters, filtering spam and (chapter 9)
+speaking English are all the same activity, pushing one number
+downhill.
+
+### Gradient descent: feel your way downhill
+
+Picture the loss as a landscape — one altitude for every possible
+combination of weights. With thousands of weights it's a landscape in
+thousands of dimensions, unvisualizable, but the move is the same as on
+a foggy hill: feel the slope under your feet, step downhill, repeat.
+"Slope" has an exact name — the **derivative** of the loss with respect
+to each weight: *if I nudged this one weight up a hair, would the loss
+rise or fall, and how steeply?* Compute that number for every weight,
+then move every weight a small step against its slope:
+
+> new weight = old weight − (learning rate × slope)
+
+The **learning rate** is the step size, and it is a genuine dial, not a
+detail: too small and training crawls; too large and you leap across
+valleys and the loss *climbs*. (Play 1 lets you break it both ways.)
+Repeat the step thousands of times and the weights roll downhill into
+a valley of the landscape — a weight-setting that gets the training
+examples largely right. The perceptron rule from chapter 7 was this in
+disguise, for one neuron; gradient descent is the generalization that
+needs no cleverness about the task, only slopes.
+
+### Backprop: getting every slope for the price of one pass
+
+The remaining problem is bookkeeping: a weight buried in layer 1
+influences the loss only *through* everything downstream — how do you
+get its slope? High-school calculus answers it. The **chain rule** says
+that for chained functions, rates multiply: if y changes 3× as fast as
+u, and u changes 2× as fast as x, then y changes 6× as fast as x. A
+network is nothing but chained functions (weighted sums and bends), so
+the slope of the loss with respect to any weight is a **product of the
+local rates along the path** from that weight to the loss.
+
+Feel it with numbers. Suppose some weight feeds a neuron, and three
+facts hold: the input flowing through that weight is 2 (so nudging the
+weight by δ nudges the neuron's sum by 2δ); the neuron's ReLU is in its
+pass-through region (rate 1); and the loss rises 0.5 per unit of that
+neuron's output. Chain them: 2 × 1 × 0.5 = **1.0** — the loss rises 1.0
+per unit increase of that weight, so training will push it *down*,
+scaled by the learning rate. That multiplication is all backprop ever
+does.
+
+The 1986 insight is about *efficiency and sharing*: compute the slopes
+**backwards**, from the loss toward the input. First get each output
+neuron's effect on the loss (easy, it's direct); step back one layer —
+each neuron there affects the loss only via the outputs, so its rate is
+a short sum of already-computed numbers times the connecting weights;
+step back again, reusing those; and so on to the first layer. One
+forward pass (compute outputs), one backward pass (propagate rates),
+and *every* weight's slope is in hand — whether there are hundreds or,
+in chapter 9's models, billions. The whole algorithm is four lines of
+code, labeled `BACKPROP` in Play 1, and it is the training loop of
+every neural network in production today, GPT included: **forward,
+loss, backward, nudge, repeat.**
+
+So why did the 2012 revolution wait 26 years? Because each nudge is
+tiny and the passes are matrix multiplications by the million. Three
+scarcities had to lift: labeled examples by the million (the web,
+chapter 6, via ImageNet), hardware that multiplies matrices in bulk
+(GPUs — built to shade game pixels, which is *also* matrix math), and a
+network shape that didn't waste its weights on images. That last one:
+
+### Convolution: one idea about images
+
+Feed a photo to a plain layered network and every pixel gets its own
+weight to every neuron — millions of weights that must *separately*
+learn that a cat in the left half looks like a cat in the right half. A
+**convolutional** layer (LeCun, 1989) builds the symmetry in: instead
+of one weight per pixel, learn one tiny **filter** — say 3×3 weights, a
+little template — and *slide it across the whole image*, recording at
+each position how strongly the patch underneath matches. A filter whose
+9 weights happen to form "dark-light boundary" becomes an
+edge-detector, firing wherever an edge sits; the sliding means an edge
+is an edge *anywhere*, learned once. A convolutional layer learns a few
+dozen such filters; the next layer slides filters over the *outputs* of
+the first, detecting arrangements of edges (corners, stripes, eyes);
+the next detects arrangements of those. The hierarchy you were promised
+by "depth" becomes concrete and visual — and nobody designs the
+filters; backprop sculpts them out of random noise, and edge-detectors
+*emerge*, every time, in layer 1 (AlexNet's figure 3 shows them —
+they look like what neuroscientists had found in cat visual cortex in
+1959, which is either a deep truth about vision or a very good joke).
+
+The lesson AlexNet taught the field in one week of 2012: hand-crafted
+features — 40 years of them, from the cleverest people in computer
+vision — lost to features *learned from data*, the moment data and
+compute sufficed. "Stop engineering the knowledge; engineer the
+learning" is the sentence chapter 9 is built on.
+
 ## Play 1 — watch backprop read letters (numpy, 2 minutes)
 
 ```bash

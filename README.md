@@ -6,13 +6,18 @@ chapter.**
 
 Each chapter is a directory. Inside it you will find:
 
-- `README.md` — the story of that step, the people, and a hands-on project
+- `README.md` — the story of that step, **a full plain-prose explanation
+  of the subject itself** (truth tables, Turing machines, how a
+  transistor switches, Bayes' rule, backprop, attention — taught from
+  scratch, no code required to follow), and a hands-on project
 - one subdirectory per author holding the **original groundbreaking work**
   (downloaded PDF where redistribution allows, otherwise a link)
 - `play/` — small, heavily commented programs to run, break and modify
 
-No chapter assumes more than high-school math. Where the real papers get
-steep, the chapter README builds the bridge first.
+No chapter assumes more than high-school math, and no chapter asks you
+to read the original paper in order to understand the subject — the
+README teaches it first; the paper is there for *after* you've got it,
+when reading the original becomes a pleasure instead of a wall.
 
 ## The chain
 

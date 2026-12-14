@@ -21,6 +21,154 @@ this chapter's `mini_gpt.py`, essentially — is a few hundred lines. The
 that was trained (chapter 7), not written. Lovelace's 1843 "the Engine
 might compose elaborate pieces of music" took 180 years to compile.
 
+## The transformer, explained
+
+### The task: predict the next word
+
+Everything rests on one training objective, old enough that Markov
+(1913) and Shannon (1948) both played with it: **given the text so far,
+predict what comes next.** Take any sentence from the web, hide the
+last word, ask the model, compare, compute a loss, backprop, nudge,
+next sentence (chapter 8's loop, verbatim). The genius of the choice is
+economic: the training data labels itself. No human annotates anything —
+every sentence ever written is an exam question with the answer key
+attached, so the web (chapter 6) is a billion-exercise textbook that
+costs nothing to grade.
+
+Why would that produce intelligence-like behavior? Because predicting
+the next word *well* smuggles in everything else. To continue "the
+capital of Portugal is" you need geography; to continue "she put the
+ice cream in the oven, so when she opened it she found" you need
+physics; to continue a half-written Python function you need
+programming. A good enough next-word predictor has been forced to
+compress the regularities of the world that produced the words. The
+open question in 2017 was how far that could go; the answer (below:
+scaling laws) turned out to be "further than anyone said out loud."
+
+First, mechanics. Text is chopped into **tokens** — in `mini_gpt.py`
+single characters; in production models word-chunks (`transform` +
+`er`), a few tens of thousands of distinct ones. Each token is looked
+up in a learned table and becomes an **embedding**: a list of a few
+hundred numbers that *is* the model's notion of that token. These
+coordinates are learned by backprop like every other weight, and
+chapter 8's word2vec already showed what such learned coordinates do:
+related words drift close together, and directions become meanings
+(king − man + woman ≈ queen). The model's output is its next-token
+guess — not one word but a **probability for every token in the
+vocabulary** (softmax, the same move as chapter 8's letter-reader), so
+"The cat sat on the" yields mat 31%, floor 11%, …; generation = sample
+a token, append it, predict again. Every chatbot answer you've ever
+read was produced one token at a time by that loop.
+
+### Attention: every word looks at every other word
+
+The hard part of prediction is *context*. In "The keys to the cabinet
+**were**/was…", the verb must consult "keys", nine tokens back, and
+ignore "cabinet", two back. Pre-2017 models (RNNs, LSTMs — chapter 8's
+epilogue) read left to right, squeezing everything seen so far into one
+fixed-size running summary: by word 50, word 3 is a rumor. And the
+reading was inherently sequential — step 50 needs step 49 — so the
+training couldn't use the GPU's real talent, doing a million things at
+once.
+
+**Attention** abolishes the running summary: let every token *directly
+consult every earlier token*, with learned criteria for whom to listen
+to. Each token's embedding is multiplied by three learned weight
+matrices to produce three small vectors, best understood as a
+database lookup gone soft:
+
+- its **query** — what this token is looking for ("I'm a verb; who's my
+  subject?"),
+- its **key** — how this token advertises itself ("I'm a plural noun"),
+- its **value** — the information it will hand over if chosen.
+
+Each token's query is compared against every earlier token's key — a
+dot product, high when they align — and the scores are softmaxed into
+weights that sum to 1: *80% of my attention on "keys," 12% on
+"cabinet"…* The token then takes the weighted average of the attended
+values and folds it into its own representation. "Were/was" has now
+effectively *asked who its subject is* and received the answer. No
+human defined subjects or verbs: the lookup criteria live in those
+three matrices, which backprop sculpts out of random noise because
+tokens that consult the right ancestors predict better. (Interpretability
+researchers have since opened trained models and found attention heads
+doing legible jobs — subject-finding, quote-matching,
+previous-occurrence-copying — none of them designed, all of them
+emergent. The 15 lines implementing all of this are
+`SelfAttention.forward` in `mini_gpt.py`.)
+
+The full transformer is this, times everything: ~a hundred attention
+heads per layer so each can specialize, alternating with ordinary
+chapter-8 layers that digest what attention gathered; repeated for
+dozens of layers, so later layers attend over *already-contextualized*
+representations — re-description stacked on re-description, chapter 8's
+depth story at linguistic scale. And one structural note explains the
+"GPT" in the name: the attention is **masked** so each position may
+consult only its *past*. That makes every position of every sentence a
+simultaneous, independent prediction exercise — a 1000-token document
+is 1000 training examples computed **in parallel in one pass**, which
+is precisely the all-at-once matrix work GPUs are built for
+(chapter 3's curve, cashed in). The architecture isn't smarter than an
+LSTM so much as *trainable at a scale an LSTM never could be*. Which
+raises the question: what does scale buy?
+
+### Scaling laws: the graph that justified the money
+
+Kaplan et al. (2020) measured it: plot next-word loss against model
+size, data size, or compute, on log axes, and you get **straight
+lines** across seven orders of magnitude. No plateau, no wall. The loss
+of a 10×-bigger model became *calculable in advance* — which converted
+"let's try a bigger one" from a hunch into an investment thesis, and is
+why the GPT-3 training run (thousands of GPU-years) was approved at
+all. (Hoffmann et al. 2022 corrected the recipe — most models were
+oversized and under-fed; data and parameters should grow together —
+"Chinchilla," the second-most expensive word in AI.)
+
+The laws predict the *loss*; what nobody predicted is what came with
+it. GPT-3 (2020), trained only to continue text, could suddenly be
+*instructed in English*: show it two examples of translation in the
+prompt and it translates — no retraining, no new weights. The paper's
+title names the phenomenon, "few-shot learners," and its quiet
+implication is the strangest sentence in this repository: at sufficient
+scale, the model doesn't just complete text, it **picks up the pattern
+of the prompt and continues it**, as if prompting were programming
+(chapter 5's ladder grows a new rung: natural language).
+
+### RLHF: from autocomplete to assistant
+
+One gap remains, and training `mini_gpt.py` will make you feel it
+personally. A pure next-word predictor continues; it does not *help*.
+Ask it a question and it may answer — or continue with three more
+questions, because quizzes are also in the training data. The web
+contains manuals and scams, kindness and bile, and the model learned
+it **all**, indifferently. Pointing this thing somewhere useful is
+called *alignment*, and the 2022 recipe (InstructGPT) does it in three
+steps:
+
+1. **Demonstrations.** Hire people to write good answers to real
+   prompts; fine-tune the model on them. It now knows the *format* —
+   question in, helpful answer out.
+2. **A reward model.** Generating good answers is slow for humans, but
+   *ranking* two candidate answers is fast. Collect many rankings, then
+   train a second network to predict them — a learned taste, chapter
+   7's lesson (don't write the rules of "good answer"; learn them from
+   examples of preference).
+3. **Reinforcement.** Let the language model generate answers, score
+   them with the reward model, and nudge the language model's weights
+   toward higher scores (reinforcement learning — gradient ascent on
+   learned applause).
+
+That pipeline — predict the web, then imitate demonstrations, then
+climb a learned reward — is ChatGPT, Claude, Gemini. The base model
+knows; RLHF makes it *answer*. It is also where the hard open problems
+moved: the model optimizes a learned proxy for human approval, and a
+proxy can be gamed — confident-sounding wrongness can out-score honest
+uncertainty if raters reward confidence. When a chatbot flatters you or
+hallucinates fluently, you are seeing daylight between "what humans
+rate highly" and "what is true." Every lab's safety team lives in that
+gap; the InstructGPT paper (in [ouyang/](ouyang/)) is where to watch it
+open.
+
 ## Play — train a GPT tonight, chat with it tomorrow
 
 ```bash

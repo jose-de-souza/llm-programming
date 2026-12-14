@@ -13,6 +13,101 @@ data. Ritchie's C (1972) hit the enduring sweet spot: high-level enough to
 think in, low-level enough to write operating systems in — including the
 one you're using.
 
+## Translation, explained
+
+### Rung 1 — the assembler: names for numbers
+
+The first and simplest mercy. Chapter 4 made you write `b8 01 00 00 00`
+and remember that `b8` means "load into register 0." An **assembler**
+lets you write `mov eax, 1` instead and does the byte-packing for you.
+It also replaces *addresses* with **labels**: instead of computing that
+your message will end up at address `0x4000a0` (and recomputing it every
+time you edit!), you write `msg:` in front of the data and `mov rsi,
+msg` in the code, and the assembler does the arithmetic.
+
+Understand what assembly is *not*: it is not a different language from
+machine code. Every line assembles to exactly one instruction; the
+translation is a dictionary lookup plus address bookkeeping. A human
+with the CPU manual can do it by hand (early programmers did, and
+called it "hand assembly"). The leap is conceptual anyway: **the
+program is now written for humans and translated for the machine** —
+and the translator is itself just a program, reading text bytes and
+writing instruction bytes in the same memory. Von Neumann's design made
+it possible; it still took until the 1950s for people to accept that
+spending precious machine time on mere *translation* wasn't waste.
+
+### Rung 2 — the compiler: say what, not how
+
+Assembly still forces machine-sized thoughts: *which register holds the
+total? did I save it before reusing?* A **compiler** accepts a notation
+of human-sized thoughts — `total = price * qty + tax;` — and *invents*
+the machine-sized ones. That is much harder than the assembler's
+lookup, and it happens in recognizable stages:
+
+1. **Parsing.** The text is checked against the language's grammar and
+   turned into a tree: an `=` node whose right child is a `+` node
+   whose left child is a `*` node… The flat text was for you; the tree
+   is the program's real shape (operator precedence, nesting — all now
+   explicit).
+2. **Optimization.** The compiler rewrites the tree under one oath:
+   *never change the program's observable meaning.* It folds constants
+   it can compute now, deletes code that can't be reached, hoists work
+   out of loops, and hundreds more — exactly the spirit of chapter 1's
+   algebra, where `(d ∧ n) ∨ (d ∧ n ∧ m)` collapsed to `d ∧ n` by
+   mechanical rewriting. Modern compilers optimize better than nearly
+   any human; Backus's 1957 team had to prove that on day one, or
+   programmers would not have surrendered control.
+3. **Code generation.** The tree is walked bottom-up, emitting
+   instructions: registers get assigned (there are only 16 —
+   juggling them is a famous algorithmic problem), instructions get
+   chosen and ordered, and out comes assembly, handed to rung 1.
+
+Run `gcc -S hello.c` below and you can *read* stage 3's output.
+
+A compiler buys more than comfort: it buys **portability**. C has no
+registers and no x86 in it, so the same source compiles for an ARM
+phone or a RISC-V board by swapping the code generator. Programs
+outlive the machines they were written for — software becomes a
+literature, not a wiring diagram.
+
+### Rung 3 — the interpreter: skip the translation entirely
+
+A compiler translates the whole program *ahead of time* and steps
+aside. An **interpreter** never produces a machine-code file: it is a
+program that reads yours one piece at a time and *performs* it,
+immediately — a simulation of a machine whose "machine code" is your
+language. (Chapter 2 again: it's the universal machine, with your
+program as the tape. Chapter 4's `toy_cpu.py` was an interpreter for an
+invented instruction set.) The costs and gains are symmetrical:
+interpreted code runs slower (every statement pays the
+read-and-dispatch overhead, roughly 10-100×), but there is no
+compile step, errors can be reported in the language's own terms
+mid-run, and a program can build new code as a string — *data* — and
+feed it straight back to the interpreter. Python and LISP live here.
+(Real systems now blur the line: Python compiles to an internal
+*bytecode*, and "JIT" engines like the one in your browser compile the
+hot parts to machine code while the program runs.)
+
+### McCarthy's twist: code as data, officially
+
+LISP (1960) made the interpreter's secret into the language's public
+religion. A LISP program is written as lists — `(+ 1 2)` is a list
+whose first element is the operation — and lists are LISP's native
+*data structure*. So a program can construct a list and then **execute
+it**: code that writes code is not a trick, it's Tuesday. McCarthy's
+paper shows the consequence: the interpreter for LISP, written *in*
+LISP, takes half a page (the `eval` function). The language contains
+its own definition — the linguistic sibling of the universal machine,
+and the reason Alan Kay called it "the Maxwell's equations of
+software."
+
+Hold the chain in one hand: machine code is bytes in memory (ch. 4);
+bytes in memory are data; therefore programs can be assembled,
+compiled, interpreted, and *generated* by programs. Sixty years later a
+language model (ch. 9), trained on the web's accumulated text (ch. 6),
+emits Python — and nothing in the stack below it needs to change,
+because to the machine, code was always just more text.
+
 ## Play — the same program on every rung
 
 All five versions print the same greeting. Climb the ladder and feel the
