@@ -22,6 +22,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* --- two globals, planted here so act 5 can point at their districts */
+static int g_initialized = 42; /* data segment: globals WITH a value   */
+static int g_zeroed;           /* BSS segment: globals that start at 0 */
+
 /* --- the stack grows: each call gets a fresh frame ----------------
  * (noinline stops the optimizer from flattening the calls into one
  * frame, which would hide exactly what we want to see)              */
@@ -79,6 +83,29 @@ int main(void) {
            "      free(p); free(p);                   // corrupts the\n"
            "      allocator's own bookkeeping. Modern glibc aborts with\n"
            "      'double free or corruption' — a mercy, not a bug.\n\n");
+
+    printf("act 5 — the whole map: one street, six districts\n");
+    printf("  Every address this chapter has printed lives on ONE map.\n"
+           "  Here it is, from low addresses to high, from THIS run:\n\n");
+    printf("  %p  TEXT    the code itself (main lives here)\n",
+           (void *)main);
+    printf("  %p  RODATA  string literals (read-only: writing = crash)\n",
+           (const void *)"i am a literal");
+    printf("  %p  DATA    globals with initial values (g_initialized)\n",
+           (void *)&g_initialized);
+    printf("  %p  BSS     globals that start as zero (g_zeroed)\n",
+           (void *)&g_zeroed);
+    printf("  %p  HEAP    malloc land — grows UPWARD as you borrow\n",
+           (void *)on_heap);
+    printf("  %p  STACK   locals and frames — grows DOWNWARD per call\n",
+           (void *)&on_stack);
+    printf("\n  Heap and stack grow TOWARD each other across a huge gap;\n"
+           "  'stack overflow' is the stack hitting its limit. Run this\n"
+           "  program twice: every number changes (that's ASLR, from the\n"
+           "  history section, scrambling the street per run) — but the\n"
+           "  ORDER of the districts never does.\n\n");
+    free(on_heap);           /* act 2's borrow, repaid — valgrind-clean */
+    on_heap = NULL;
 
     printf("The deal C offers: nothing happens behind your back — no\n"
            "garbage collector pauses, no hidden costs, malloc and free\n"

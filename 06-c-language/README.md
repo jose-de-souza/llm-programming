@@ -250,6 +250,50 @@ three functions later). And the tool that checks a whole program
 automatically is `valgrind ./yourprogram` — run it once on your own
 code and it will narrate every leak with a stack trace.
 
+### The whole map: one street, six districts
+
+You've now met addresses from several neighbourhoods — stack locals
+at `0x7ffd…`, malloc'd boxes at `0x55…`, even functions themselves at
+their own `0x55…` block in `structs.c`. Time to admit these aren't
+scattered facts: **every address in your program lives on one map**,
+and C's memory model is that map. From low house numbers to high:
+
+| district | what lives there | rules |
+|---|---|---|
+| **text** | the compiled code itself | read-only; chapter 4's "program is in memory" made literal |
+| **rodata** | string literals, constants | read-only — writing to `"hello"` crashes |
+| **data** | globals with initial values | exists before `main` runs, for the whole program |
+| **BSS** | globals that start at zero | same, but stored as "N zero boxes" — free in the file |
+| **heap** | malloc land | grows **upward** as you borrow |
+| *(a vast gap)* | | |
+| **stack** | locals, one frame per call | grows **downward**; heap and stack advance toward each other |
+
+Two practical consequences fall straight out of the picture. First,
+names get their meaning from their district: a *stack overflow* is
+the downward-growing stack hitting its limit (usually runaway
+recursion — re-read `descend()` in `memory.c` and imagine no `depth <
+3` brake). Second, the street is not all yours: the operating system
+only grants your program certain blocks, and touching an address in
+no district — a NULL pointer, a garbage pointer — is the famous
+**segmentation fault**. A segfault is not C being mean; it's the OS
+catching you at the city limits, and it's the *good* outcome. The bad
+outcome is the bounds story below, where the stray write lands
+*inside* your own districts and nothing catches it at all.
+
+`play/memory.c`'s final act prints this entire map live, one address
+per district, from your own run — and running it twice shows every
+number changed while the order held. That shuffle is ASLR (from the
+history section further down) doing its nightly job: an attacker who
+can't predict the street layout has a far harder time aiming.
+
+One honest footnote: this tidy picture is the convention of every
+machine you're likely to touch, but the C standard itself promises
+less — it defines behavior in terms of an *abstract machine* and
+calls everything outside it undefined. That gap between "what my
+machine happens to do" and "what C actually guarantees" is where the
+deepest C bugs hide, and why the phrasebook's rules are stated as
+absolutes rather than "it worked when I tried it."
+
 ### Bounds: the fence C deliberately left out
 
 Here is the single most consequential fact in this chapter.
@@ -349,8 +393,9 @@ above described — with the real addresses from *your* machine's run:
   first callback, handed to `qsort`.
 - **memory.c** — watch stack frames pile up (addresses printed per
   call), see stack and heap live in different neighbourhoods, walk
-  the malloc/use/free/NULL checklist, and read the three sins as
-  annotated patterns.
+  the malloc/use/free/NULL checklist, read the three sins as
+  annotated patterns — and end with the whole memory map printed
+  live, one address per district.
 - **bounds.c** — the terminator rule, then the centerpiece: the
   11-letter name that silently rewrites the account balance, followed
   by the same copy done safely with `snprintf` and a length check.
@@ -369,6 +414,10 @@ Things to try:
 - In `structs.c`, sort the array *descending* by writing a second
   comparator and changing one word at the qsort call site — that
   one-word swap is the entire point of function pointers.
+- Run `./memory` twice and compare the maps: every address moved
+  (ASLR), no district changed place. Then
+  `echo 0 | sudo tee /proc/sys/kernel/randomize_va_space` on a
+  throwaway VM shows the un-scrambled street — set it back to 2 after.
 - In `memory.c`, uncomment nothing — instead run it under
   `valgrind ./memory` and read a clean bill of health; then add a
   `malloc` without `free` and watch valgrind name the exact line.
