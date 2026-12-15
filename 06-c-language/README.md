@@ -127,6 +127,88 @@ needs **N+1 boxes**, and forgetting the +1 is the most classic
 beginner bug in the language. Lose the zero and every string function
 marches off the end of your data into the neighbours' memory.
 
+### Structs: boxes glued together
+
+So far every variable has been one thing: an int, a char, a row of
+chars. But the world comes in bundles — a point has an x *and* a y, a
+bank account has a name *and* a balance. C's answer is the `struct`:
+
+```c
+struct point {
+    int x;      /* 4 boxes             */
+    int y;      /* the next 4 boxes    */
+};
+
+struct point p = { 10, 20 };
+printf("%d", p.y);              /* the . walks to the field */
+```
+
+A struct is **not** a new kind of memory. It is a *labeled stretch*
+of the same street: `p` is 8 adjacent mailboxes, and the compiler
+simply remembers "x is 0 boxes in, y is 4 boxes in." That's the whole
+mechanism — and it's why `bounds.c` could stage its accident: the
+`name[8]` field and the `balance` field of its account struct are
+*literally next-door neighbours*, so an overflowing name has nowhere
+to land but the balance.
+
+Structs meet pointers immediately, because real programs pass structs
+by address (the photocopy rule again — copying an 8-byte point is
+cheap, copying a 10,000-byte struct is not). Walking to a field
+through a pointer is so common that C grew an abbreviation:
+
+```c
+struct point *q = &p;
+(*q).y          /* walk to the struct, take its y — legal but ugly */
+q->y            /* the same thing: '->' is * and . holding hands   */
+```
+
+When chapter 7 writes `node->next`, hear: *follow the pointer, then
+take the `next` field.* That one idiom — a struct containing a
+pointer to another struct of the same type — is how every linked
+list, tree, and hash table in the next chapter exists. Structs are
+the atoms; pointers are the bonds; data structures are the molecules.
+
+### Function pointers: code lives on the street too
+
+Chapter 4's deepest fact returns one last time, now as a gift instead
+of a threat: **code is in memory, so functions have addresses too.**
+And C lets you store them:
+
+```c
+int add(int a, int b) { return a + b; }
+int mul(int a, int b) { return a * b; }
+
+int (*op)(int, int);   /* op: pointer to a function taking two
+                          ints and returning an int */
+op = add;  op(7, 5);   /* 12 */
+op = mul;  op(7, 5);   /* 35 */
+```
+
+One call site, different behavior, decided at runtime by which
+address sits in `op`. Put several in an array and you have a
+*dispatch table* — chapter 4's toy CPU, which chose opcodes with
+if/elif, is this idea one level up.
+
+The place every C programmer meets a function pointer first is
+`qsort`, the standard library's sorter. qsort knows *how* to sort
+but has no idea what "smaller" means for *your* data — so you hand it
+a comparator function, and it calls you back:
+
+```c
+qsort(nums, n, sizeof nums[0], by_value);   /* by_value is YOURS */
+```
+
+"Here is my function — call it when you need me" is the oldest
+callback in computing, and the pattern behind every event handler,
+signal handler, and plugin system you'll ever touch. It's also,
+squinting only slightly, chapter 10 in miniature: swapping one
+activation function for another is swapping which function a slot
+points at. (`play/structs.c` prints all of this live — including the
+addresses of the functions themselves, which you'll notice live in a
+*different neighbourhood* of the street than the data. That's chapter
+3's memory map made visible: code and data share one memory but are
+kept on separate blocks.)
+
 ### The stack and the heap: who cleans up?
 
 Your program gets two kinds of memory, with opposite cleanup rules.
@@ -243,11 +325,12 @@ The habits, collected — tape this next to your keyboard:
 7. When it still goes wrong: `valgrind` for memory, `-g` and `gdb`
    for everything else.
 
-## Play — three guided tours, heavily commented
+## Play — four guided tours, heavily commented
 
 ```bash
 cd play
 gcc -Wall -O2 -o pointers pointers.c && ./pointers
+gcc -Wall -O2 -o structs  structs.c  && ./structs
 gcc -Wall -O2 -o memory   memory.c   && ./memory
 gcc -Wall -O2 -o bounds   bounds.c   && ./bounds
 ```
@@ -259,6 +342,11 @@ above described — with the real addresses from *your* machine's run:
   for ints and 1 for chars; `a[i]` unmasked as `*(a+i)` (and the
   party trick `2[a]`); walking an array with a pointer; strings as
   char pointers; and why `swap(&a, &b)` needs the `&`s.
+- **structs.c** — a struct's fields printed with their offsets (just
+  adjacent mailboxes with labels); `->` unmasked as `(*q).`; the
+  photocopy rule applied to structs; functions' own addresses; a
+  dispatch table of four operations through one call site; and your
+  first callback, handed to `qsort`.
 - **memory.c** — watch stack frames pile up (addresses printed per
   call), see stack and heap live in different neighbourhoods, walk
   the malloc/use/free/NULL checklist, and read the three sins as
@@ -274,6 +362,13 @@ Things to try:
   the balance safe now? Then try a 20-letter visitor.
 - In `pointers.c`, add an act: two pointers into the same array,
   subtracted (`q - p`) — C answers in *elements*, not bytes.
+- In `structs.c`, add a `char tag;` field between `x` and `y` and
+  re-run — `sizeof` jumps to 12, not 9. The compiler inserted
+  *padding* so `y` stays on a 4-box boundary; print the offsets and
+  find the three invisible boxes.
+- In `structs.c`, sort the array *descending* by writing a second
+  comparator and changing one word at the qsort call site — that
+  one-word swap is the entire point of function pointers.
 - In `memory.c`, uncomment nothing — instead run it under
   `valgrind ./memory` and read a clean bill of health; then add a
   `malloc` without `free` and watch valgrind name the exact line.

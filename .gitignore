@@ -7,6 +7,7 @@ hello.o
 hello_generated.s
 # compiled binaries (chapters 6-9)
 pointers
+structs
 memory
 bounds
 tiny_server
