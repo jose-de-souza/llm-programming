@@ -95,7 +95,10 @@ researchers have since opened trained models and found attention heads
 doing legible jobs — subject-finding, quote-matching,
 previous-occurrence-copying — none of them designed, all of them
 emergent. The 15 lines implementing all of this are
-`SelfAttention.forward` in `mini_gpt.py`.)
+`SelfAttention.forward` in `mini_gpt.py` — and the same 15 lines,
+with nothing hidden, are the loop marked `ATTENTION` in
+`play/chatbot_v3.c`, where Play 1 prints the percentages for a real
+sentence.)
 
 The full transformer is this, times everything: ~a hundred attention
 heads per layer so each can specialize, alternating with ordinary
@@ -169,7 +172,106 @@ rate highly" and "what is true." Every lab's safety team lives in that
 gap; the InstructGPT paper (in [ouyang/](ouyang/)) is where to watch it
 open.
 
-## Play — train a GPT tonight, chat with it tomorrow
+### How the industry actually trains a GPT
+
+Everything in this repository up to here fits on your laptop. The
+last honest thing this book owes you is the gap — what sits between
+Play 1's 13,000 parameters and the assistant in your browser.
+Structurally, *nothing*: the loop is still forward, loss, backward,
+nudge, and the objective is still next-token prediction. The gap is
+engineering, and it comes in layers:
+
+- **Data is a factory, not a file.** Crawls of the web (chapter 8's
+  machinery, industrialized — Common Crawl alone is petabytes),
+  filtered, deduplicated, scored for quality, licensed, mixed to a
+  recipe (so much code, so much reference text, so many languages).
+  Teams of people do nothing else. The tokenizer is trained first —
+  **BPE** greedily merges frequent character pairs until common words
+  are one token and rare ones split into parts — fixing the
+  vocabulary the model will live with forever.
+- **The run is a physical event.** A frontier pretraining run
+  occupies tens of thousands of GPUs for months and is measured in
+  megawatts and tens of millions of dollars. The model no longer fits
+  on one device, so it's sliced three ways at once: different GPUs
+  hold different *layers* (pipeline parallel), different *slices of
+  each matrix* (tensor parallel), and different *batches of data*
+  (data parallel), all synchronizing gradients over a network whose
+  bandwidth is as carefully engineered as the math. Arithmetic runs
+  in 16-bit floats to double speed and halve memory, with tricks to
+  keep training stable; checkpoints are written religiously because
+  at that scale hardware *will* fail mid-run. (Our Play 1 needed
+  gradient clipping, a learning-rate schedule, weight decay and a
+  shuffle just to behave on 45 sentences — the same knobs, at
+  industrial size, have teams and dashboards.)
+- **The budget is planned on chapter 11's scaling laws.** Before
+  spending the money, labs read the compute-optimal recipe off the
+  Kaplan/Chinchilla curves: this many parameters, this many tokens.
+  The loss of the finished model is predicted *before the run
+  starts*, and lands.
+- **Then the assistant is made, not trained from scratch.** The
+  pretrained base model goes through the RLHF pipeline above —
+  demonstrations, reward model, reinforcement — plus safety
+  evaluations, red-teaming, and serving optimizations (quantization,
+  caching, batching) so that inference costs cents, not dollars.
+
+That's the whole gap. Which is why this chapter's second play hands
+you the *industry's actual tool* for the job: the same architecture
+as Play 1, but written in PyTorch — where `backward()` is one call
+because autograd differentiates the graph for you (you hand-checked
+chatbot_v3's calculus; PyTorch's is checked the same way, once, for
+everyone), and where the same code runs on a GPU by changing one
+word. C showed you everything; PyTorch is what you reach for when
+you've seen it and now want the furnace.
+
+## Play 1 — chatbot v3: attention, in C you can read (1 minute)
+
+```bash
+cd play
+gcc -Wall -O2 -o chatbot_v3 chatbot_v3.c -lm && ./chatbot_v3
+```
+
+The chatbot's final form in this book, and the end of its C lineage:
+v1 counted pairs (chapter 9), v2 learned word-vectors through a
+2-word peephole (chapter 10), v3 is a genuine decoder-only
+transformer — token + position embeddings, one attention head,
+residuals, an MLP, tied embeddings, trained end to end by
+hand-written backprop with Adam, weight decay and gradient clipping.
+~13,000 parameters, ~600 lines, libc and libm only. Five acts:
+
+0. **It checks its own calculus** — every slope the hand-derived
+   backward pass produces is compared against brute force (nudge the
+   weight, re-run, measure) before training may start. When it
+   prints "the calculus holds," that's not a slogan; it's a test
+   that just passed.
+1. **Training** — loss falls from the random-guessing baseline; the
+   loop is chapter 10's, verbatim.
+2. **Watch it attend** — the attention matrix for a real sentence,
+   printed as percentages: who consulted whom, decided by three
+   matrices backprop sculpted. (At this scale expect pragmatic
+   lookups, not grammar professors — but nobody wrote any of it.)
+3. **The held-out sentence, one last time** — "i feel glad today"
+   is still not in the corpus. v1's counts: 0, mute forever. v3's
+   top guess after "i feel glad": **today**, at 80-98% — v2's
+   embedding transfer is built in (the tied embeddings), and
+   attention reads the whole prefix, not a 2-word window.
+4. **Talk to it** — and it still learns your lines as you type, now
+   by Adam steps.
+
+Things to try:
+
+- Raise `EPOCHS` from 250 to 1500 and watch act 3 *die* — the model
+  memorizes its 45 sentences so perfectly that "glad" gets carved a
+  private niche and the transfer vanishes. Overfitting (chapter 9's
+  exam section), reproduced in the most modern architecture in the
+  book: more training is not more learning.
+- Delete the attention block (make `h = x`) and compare losses —
+  measure what attention is worth on this corpus.
+- Feed act 2 a different sentence and read who listens to whom.
+- Add sentences of your own domain and retrain; 45 sentences is a
+  very small planet, and you can feel the model begging for more —
+  that begging, at planetary scale, is the industry section above.
+
+## Play 2 — industry practice: train a real GPT in PyTorch
 
 ```bash
 pip install torch

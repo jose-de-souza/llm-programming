@@ -21,10 +21,15 @@ README teaches it first; the paper is there for *after* you've got it,
 when reading the original becomes a pleasure instead of a wall.
 
 The languages follow the story: early chapters play in Python for
-instant gratification, chapter 6 teaches C itself, chapters 7-9 then
-do everything in pure C (close to the machine, nothing hidden), and
-the AI chapters 10-11 return to Python — the field's de facto
-language.
+instant gratification, chapter 6 teaches C itself, and chapters 7-9
+then do everything in pure C (close to the machine, nothing hidden).
+The AI chapters 10-11 keep their big demos in Python — the field's
+de facto language — with one deliberate exception: **a chatbot,
+built in chapter 9 from raw counts, is upgraded in pure C through
+every remaining chapter** (embeddings in 10, a real transformer with
+hand-written backprop in 11), so the road from counting to GPT is
+walked with nothing hidden, until the final chapter hands you
+PyTorch — the industry's tool — for the parts only scale can do.
 
 ## The chain
 
@@ -39,8 +44,8 @@ language.
 | 7 | [Algorithms: the cost of computation](07-algorithms/) | Dijkstra 1959, Hoare 1961, Cooley/Tukey 1965, Knuth 1968 | **everything in pure C**: data structures from `malloc` up, big-O races, GPS shortest paths, **a web crawler on raw sockets**, self-healing packet routing, and **an FFT image morph** |
 | 8 | [Networks & the web](08-internet/) | Cerf/Kahn 1974, Berners-Lee 1989, Brin/Page 1998 | serve the web from 90 lines of C and four system calls; run PageRank on a toy web |
 | 9 | [Probability learns](09-statistics-ml/) | Bayes 1763, Rosenblatt 1958, Weizenbaum 1966 | build a spam filter from a 1763 theorem; train a one-neuron perceptron (26 numbers of C) to read X vs O; **talk to a chatbot built from nothing but counts** — it learns your phrasing as you type |
-| 10 | [Neural networks](10-deep-learning/) | Rumelhart/Hinton/Williams 1986, AlexNet 2012 | **train a from-scratch network to read letters** (every line of backprop visible), then **a CNN that recognizes animals in photos** |
-| 11 | [Transformers & LLMs](11-transformers-llms/) | Vaswani 2017, GPT-2/3, InstructGPT 2022 | **train a real GPT on your laptop and chat with it** |
+| 10 | [Neural networks](10-deep-learning/) | Rumelhart/Hinton/Williams 1986, AlexNet 2012 | **train a from-scratch network to read letters** (every line of backprop visible), then **a CNN that recognizes animals in photos**; the chatbot returns with learned word-vectors (pure C) |
+| 11 | [Transformers & LLMs](11-transformers-llms/) | Vaswani 2017, GPT-2/3, InstructGPT 2022 | **train a transformer written in 600 lines of C — it checks its own calculus, then shows you its attention**; then train a real GPT in PyTorch on your laptop and chat with it |
 
 ## Quick start
 
