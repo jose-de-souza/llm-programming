@@ -7,7 +7,7 @@
  * of the time and jumps to a random page 15% of the time; PageRank is
  * the fraction of eternity the surfer spends on each page. Watch the
  * ranking converge in a few iterations of nothing but multiplication
- * and addition (in chapter 1's terms: a matrix times a vector, over
+ * and addition (in linear-algebra terms: a matrix times a vector, over
  * and over, until the vector stops moving).
  */
 #include <stdio.h>
@@ -52,7 +52,10 @@ int main(void) {
 
         int top = 0;
         for (int p = 1; p < N; p++) if (rank[p] > rank[top]) top = p;
-        printf("iteration %2d: top=%-6s ", it, NAME[top]);
+        double total = 0;                  /* the conservation law:  */
+        for (int p = 0; p < N; p++)        /* rank is only ever      */
+            total += rank[p];              /* MOVED, never created   */
+        printf("iteration %2d: sum=%.3f top=%-6s ", it, total, NAME[top]);
         for (int p = 0; p < N; p++) printf("%s=%.3f ", NAME[p], rank[p]);
         printf("\n");
     }
@@ -72,6 +75,12 @@ int main(void) {
         printf("\n");
     }
 
+    printf("\nNote the sum column: 1.000 every iteration. Rank is water,\n"
+           "poured between pages, never created. If you add a page with\n"
+           "NO outgoing links, watch that column: its rank has nowhere\n"
+           "to drain, the sum slides below 1, and every number deflates\n"
+           "-- the dead-end bug real search engines patch by pretending\n"
+           "such a page links to everyone.\n");
     printf("\nAdd a page, add links, re-run. Google in 1998 was this idea\n"
            "plus crawling the actual web (chapter 7's crawler.c) — the\n"
            "corpus LLMs now train on.\n");

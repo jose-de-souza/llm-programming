@@ -114,8 +114,10 @@ exactly where it belongs — then recurses on the two sides. Each level
 of splitting touches all n items once, and halving reaches
 single-item piles in log₂ n levels: **O(n log n)** total, against the
 O(n²) of the naive swap-neighbours methods. Same answer, same
-machine; a million items in seconds instead of four days (Play 1 lets
-you time exactly this). Notice the recursion: the method is *defined
+machine; and the gap grows with n — at this chapter's measured
+~20 ns per comparison, a million items cost quicksort about half a
+second and the naive method about three hours; at twenty million it's
+seconds against *weeks* (Play 2 lets you time exactly this). Notice the recursion: the method is *defined
 in terms of itself on smaller inputs* — chapter 5's LISP made that
 style of thought a programming language.
 
@@ -273,6 +275,8 @@ Everything compiles with plain `gcc`, no libraries to install
 
 ### Play 1 — the data structures, one file each
 
+(Each play's commands start from the chapter folder.)
+
 ```bash
 cd play/c
 gcc -Wall -O2 -o dynamic_array dynamic_array.c && ./dynamic_array
@@ -299,9 +303,16 @@ experiment that proves its character:
   and then the same values inserted *in order* collapse the tree into
   a 15-deep stick: the balance lesson every database learned.
 
-Change things. Make the hash function worse (`h*3` instead of `h*33`)
-and watch the buckets clump; that's the whole art of hashing in one
-edit.
+Change things. Make the hash function *actually* bad — `return
+strlen(s);` — and watch the 12 cities clump into the few buckets
+that short names reach, chains growing to 4 and 5. (A subtler
+experiment: change `h*33` to `h*3` and almost nothing happens — and
+the reason is sobering: with 8 buckets, `mod 8` keeps only the last
+3 bits, and ×33 ≡ ×1 (mod 8), so the celebrated multiplier was
+contributing *nothing* here. The spread you saw came from the `+`
+alone. That's why real tables avoid power-of-two bucket counts or
+add a final mixing step — the whole art of hashing is making every
+input bit reach the bits the modulo keeps.)
 
 ### Play 2 — feel big-O with a stopwatch
 
@@ -399,7 +410,10 @@ paper. Three acts, right in your terminal:
 
 Things to try: edit `letter_X` into your own initial; zero all but
 the lowest 5% of frequencies before inverting and discover you've
-invented blur — and most of JPEG; keep phase from image A throughout
+invented blur — and most of JPEG (one hint, or this experiment
+produces garbage: after `fft2`, "low frequencies" live at *both
+ends* of each axis — index k and SIZE−k are the same ingredient —
+so keep the corners, not just the top-left block); keep phase from image A throughout
 (magnitude from B) and learn the classic lesson that **phase carries
 the shape**.
 
@@ -494,7 +508,7 @@ keyhole.
   the winding-a-signal-around-a-circle visual that makes it click.
 - 🎬 [Reducible](https://www.youtube.com/@Reducible) — algorithm
   explanations in the 3Blue1Brown style; its FFT episode pairs
-  perfectly with Play 3.
+  perfectly with Play 6.
 - 🌐 [VisuAlgo](https://visualgo.net/) — animated visualizations of
   every structure and algorithm in this chapter.
 - 🌐 Jeff Erickson, [*Algorithms*](https://jeffe.cs.illinois.edu/teaching/algorithms/) —

@@ -206,7 +206,7 @@ activation function for another is swapping which function a slot
 points at. (`play/structs.c` prints all of this live — including the
 addresses of the functions themselves, which you'll notice live in a
 *different neighbourhood* of the street than the data. That's chapter
-3's memory map made visible: code and data share one memory but are
+4's deepest fact made visible: code and data share one memory but are
 kept on separate blocks.)
 
 ### The stack and the heap: who cleans up?

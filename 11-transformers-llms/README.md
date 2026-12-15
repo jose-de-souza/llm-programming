@@ -57,7 +57,9 @@ related words drift close together, and directions become meanings
 guess — not one word but a **probability for every token in the
 vocabulary** (softmax, the same move as chapter 10's letter-reader), so
 "The cat sat on the" yields mat 31%, floor 11%, …; generation = sample
-a token, append it, predict again. Every chatbot answer you've ever
+a token, append it, predict again — and how boldly to sample is a
+dial called **temperature**: chapter 9's weighted die, named at last
+(it's the `/ temperature` divisor in `mini_gpt.py`'s `generate`). Every chatbot answer you've ever
 read was produced one token at a time by that loop.
 
 ### Attention: every word looks at every other word
@@ -94,15 +96,15 @@ tokens that consult the right ancestors predict better. (Interpretability
 researchers have since opened trained models and found attention heads
 doing legible jobs — subject-finding, quote-matching,
 previous-occurrence-copying — none of them designed, all of them
-emergent. The 15 lines implementing all of this are
-`SelfAttention.forward` in `mini_gpt.py` — and the same 15 lines,
+emergent. The dozen lines implementing all of this are
+`SelfAttention.forward` in `mini_gpt.py` — and the same dozen lines,
 with nothing hidden, are the loop marked `ATTENTION` in
 `play/chatbot_v3.c`, where Play 1 prints the percentages for a real
 sentence.)
 
 The full transformer is this, times everything: ~a hundred attention
 heads per layer so each can specialize, alternating with ordinary
-chapter-8 layers that digest what attention gathered; repeated for
+chapter-10 layers that digest what attention gathered; repeated for
 dozens of layers, so later layers attend over *already-contextualized*
 representations — re-description stacked on re-description, chapter 10's
 depth story at linguistic scale. And one structural note explains the
@@ -154,7 +156,7 @@ steps:
 2. **A reward model.** Generating good answers is slow for humans, but
    *ranking* two candidate answers is fast. Collect many rankings, then
    train a second network to predict them — a learned taste, chapter
-   7's lesson (don't write the rules of "good answer"; learn them from
+   9's lesson (don't write the rules of "good answer"; learn them from
    examples of preference).
 3. **Reinforcement.** Let the language model generate answers, score
    them with the reward model, and nudge the language model's weights
@@ -168,7 +170,9 @@ moved: the model optimizes a learned proxy for human approval, and a
 proxy can be gamed — confident-sounding wrongness can out-score honest
 uncertainty if raters reward confidence. When a chatbot flatters you or
 hallucinates fluently, you are seeing daylight between "what humans
-rate highly" and "what is true." Every lab's safety team lives in that
+rate highly" and "what is true" — Weizenbaum's ELIZA effect (chapter
+9), now industrialized: the readiness to believe anything that talks
+is being optimized against, at scale. Every lab's safety team lives in that
 gap; the InstructGPT paper (in [ouyang/](ouyang/)) is where to watch it
 open.
 
@@ -203,7 +207,7 @@ engineering, and it comes in layers:
   gradient clipping, a learning-rate schedule, weight decay and a
   shuffle just to behave on 45 sentences — the same knobs, at
   industrial size, have teams and dashboards.)
-- **The budget is planned on chapter 11's scaling laws.** Before
+- **The budget is planned on the scaling laws above.** Before
   spending the money, labs read the compute-optimal recipe off the
   Kaplan/Chinchilla curves: this many parameters, this many tokens.
   The loss of the finished model is predicted *before the run
@@ -226,9 +230,10 @@ you've seen it and now want the furnace.
 ## Play 1 — chatbot v3: attention, in C you can read (1 minute)
 
 ```bash
-cd play
-gcc -Wall -O2 -o chatbot_v3 chatbot_v3.c -lm && ./chatbot_v3
+gcc -Wall -O2 -o play/chatbot_v3 play/chatbot_v3.c -lm && ./play/chatbot_v3
 ```
+
+(Every command in this chapter runs from the chapter folder.)
 
 The chatbot's final form in this book, and the end of its C lineage:
 v1 counted pairs (chapter 9), v2 learned word-vectors through a
@@ -236,7 +241,8 @@ v1 counted pairs (chapter 9), v2 learned word-vectors through a
 transformer — token + position embeddings, one attention head,
 residuals, an MLP, tied embeddings, trained end to end by
 hand-written backprop with Adam, weight decay and gradient clipping.
-~13,000 parameters, ~600 lines, libc and libm only. Five acts:
+9,696 parameters — the program counts them at startup — in ~700
+lines of libc-and-libm C. Five acts:
 
 0. **It checks its own calculus** — every slope the hand-derived
    backward pass produces is compared against brute force (nudge the
@@ -259,13 +265,21 @@ hand-written backprop with Adam, weight decay and gradient clipping.
 
 Things to try:
 
-- Raise `EPOCHS` from 250 to 1500 and watch act 3 *die* — the model
-  memorizes its 45 sentences so perfectly that "glad" gets carved a
-  private niche and the transfer vanishes. Overfitting (chapter 9's
-  exam section), reproduced in the most modern architecture in the
-  book: more training is not more learning.
-- Delete the attention block (make `h = x`) and compare losses —
-  measure what attention is worth on this corpus.
+- Delete the three corpus sentences containing "glad" and watch act
+  3 *die*: with no usage evidence at all, the embedding never trains,
+  so there is no neighbourhood to transfer through — "today" drops
+  out of the top guesses entirely. Transfer needs *evidence of
+  usage*, not more epochs (more epochs alone won't kill it: the tied
+  embeddings keep "glad" anchored to its three surviving sentences —
+  try 1500 epochs and see).
+- Recompile with `-DNO_ATTN` (a switch that severs the attention
+  path in the forward *and* backward pass, so act 0 still passes)
+  and compare: with attention the loss settles near 0.61, without it
+  near 0.80 — that gap, measured on your machine, is what the 2017
+  paper is worth on 45 sentences. (Don't hand-delete the block
+  instead: an edit to the forward pass without its mirror in the
+  backward pass makes act 0 print "BUG, do not trust!", which is
+  exactly what act 0 is for.)
 - Feed act 2 a different sentence and read who listens to whom.
 - Add sentences of your own domain and retrain; 45 sentences is a
   very small planet, and you can feel the model begging for more —
@@ -288,7 +302,9 @@ see learning happen in the first minute.
 
 What to expect, honestly: at step 500 it produces word-shaped gibberish;
 at step 3000, spelled words and stage directions (`KING HENRY:`); at
-10000, grammatical pseudo-Shakespeare. "Chat" means it continues your
+10000, grammatical pseudo-Shakespeare (the default run stops at 3000
+— run `train` again; it resumes where it left off). "Chat" means it
+continues your
 text in its only register — Elizabethan drama. It will not answer
 questions: it is GPT without the RLHF step, which is precisely the
 lesson. Read the InstructGPT paper in [ouyang/](ouyang/) to see what
@@ -296,10 +312,12 @@ turns this into an assistant.
 
 Things to try:
 
-- Watch attention earn its keep: set `N_LAYER = 1` and compare loss curves.
+- Watch attention earn its keep: set `N_LAYER = 1` and compare loss
+  curves (delete `mini_gpt.pt` first — the checkpoint remembers the
+  old shape and won't load into a different architecture).
 - Replace `shakespeare.txt` with your own corpus — song lyrics, your code,
   Portuguese prose. It learns whatever distribution you feed it.
-- Read `SelfAttention.forward`: 15 lines. That's the mechanism behind the
+- Read `SelfAttention.forward`: a dozen lines. That's the mechanism behind the
   model you're talking to right now.
 - Then do the full version: Karpathy's
   [*Let's build GPT*](https://www.youtube.com/@AndrejKarpathy) builds this
@@ -336,14 +354,18 @@ pip install datasets
 python3 -c "from datasets import load_dataset; \
   open('play/tinystories.txt','w').write('\n'.join( \
   r['text'] for r in load_dataset('roneneldan/TinyStories', \
-  split='train').select(range(200000))))"
+  split='train').select(range(50000))))"
 python3 play/mini_gpt.py train --data play/tinystories.txt
 python3 play/mini_gpt.py chat  --data play/tinystories.txt
 ```
 
 — train overnight, and *weights you trained from random noise, on
 your own machine,* will tell you a story about a little dog named
-Spot. Not useful; genuinely coherent; entirely yours. That's the
+Spot. One honest calibration: mini_gpt sees 128 *characters* of
+context (~25 words), far less than the paper's models, so expect
+locally fluent sentences that lose the plot after two or three —
+not the paper's full plot-consistent stories. Still: not useful;
+genuinely coherent; entirely yours. That's the
 from-scratch ceiling on a laptop, and reaching it feels better than
 any downloaded model.
 
@@ -357,7 +379,9 @@ python3 play/make_assistant.py chat           # the "after" — yours
 ```
 
 Honest clock: on a GPU, minutes; on a free laptop CPU, plan for an
-evening (and it's interruptible — Ctrl+C saves). On a *busy* CPU it
+evening (and it's interruptible — Ctrl+C saves, and
+`train --resume` continues the saved adapter instead of starting
+over). On a *busy* CPU it
 crawls, so the script takes `--maxlen 64 --batch 1 --steps 150
 --lr 5e-4` for a leaner run that still teaches the format — fewer
 tokens per step is the knob that matters, and examples that don't
@@ -370,8 +394,9 @@ the kind of detail you only learn by running things).
 licensed) and then runs *your* training loop on it: 2,000
 human-written instruction→answer pairs (the public Dolly dataset — a
 small cousin of InstructGPT's step-1 demonstrations), LoRA so that
-only ~0.2% of the weights train (the rest stay frozen — that's why
-it fits in laptop memory), and the same forward-loss-backward-nudge
+only ~1.4% of the weights train (1.84M of 135M — the script prints
+the exact figure; the rest stay frozen, which is why it fits in
+laptop memory), and the same forward-loss-backward-nudge
 loop as everything since chapter 10. Talk to the base model first:
 it *continues* your words — ask a question, get three more
 questions, or a drifting forum post. Then talk to yours: the same

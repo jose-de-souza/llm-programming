@@ -68,6 +68,9 @@ gcc -Wall -O2 -o bounds bounds.c && ./bounds
 cd ../../07-algorithms/play
 gcc -Wall -O2 -o crawler crawler.c && ./crawler
 gcc -Wall -O2 -o fft_morph fft_morph.c -lm && ./fft_morph
+cd ../../08-internet/play
+gcc -Wall -O2 -o pagerank pagerank.c && ./pagerank
+gcc -Wall -O2 -o tiny_server tiny_server.c && ./tiny_server 8000  # then: curl localhost:8000
 cd ../../09-statistics-ml/play
 gcc -Wall -O2 -o perceptron perceptron.c && ./perceptron
 gcc -Wall -O2 -o chatbot chatbot.c -lm && ./chatbot

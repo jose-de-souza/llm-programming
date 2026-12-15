@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <signal.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -33,6 +34,10 @@ static const char *PAGE =
     "<p>Try another path: <a href=\"/anything/you/like\">/anything/you/like</a></p>\n";
 
 int main(int argc, char **argv) {
+    /* a browser that disconnects mid-reply would otherwise kill us
+     * with SIGPIPE; ignoring it turns that into a write() error */
+    signal(SIGPIPE, SIG_IGN);
+
     int port = argc > 1 ? atoi(argv[1]) : 8000;
 
     int listener = socket(AF_INET, SOCK_STREAM, 0);
@@ -66,13 +71,25 @@ int main(int argc, char **argv) {
             sscanf(req, "GET %255s", path);
 
             char body[2048], resp[4096];
-            int blen = snprintf(body, sizeof body, PAGE, path);
-            int rlen = snprintf(resp, sizeof resp,
+            int rlen;
+            if (strcmp(path, "/secret") == 0) {
+                /* one reserved path, so curl -v can show you the
+                 * OTHER famous status line */
+                rlen = snprintf(resp, sizeof resp,
+                                "HTTP/1.0 404 Not Found\r\n"
+                                "Content-Type: text/plain\r\n"
+                                "Content-Length: 22\r\n"
+                                "\r\n"
+                                "nothing here. honest.\n");
+            } else {
+                int blen = snprintf(body, sizeof body, PAGE, path);
+                rlen = snprintf(resp, sizeof resp,
                                 "HTTP/1.0 200 OK\r\n"
                                 "Content-Type: text/html; charset=utf-8\r\n"
                                 "Content-Length: %d\r\n"
                                 "\r\n"              /* blank line: headers done */
                                 "%s", blen, body);
+            }
             if (write(conn, resp, rlen) < 0) perror("write");
         }
         close(conn);   /* HTTP/1.0: one request, one connection */

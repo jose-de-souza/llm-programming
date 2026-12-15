@@ -105,11 +105,15 @@ static int server_port;
 
 static long fetch(const char *path, char *out, long cap) {
     int s = socket(AF_INET, SOCK_STREAM, 0);
+    if (s < 0) return -1;
     struct sockaddr_in addr = { 0 };
     addr.sin_family = AF_INET;
     addr.sin_port   = htons(server_port);
     inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);
-    if (connect(s, (struct sockaddr *)&addr, sizeof addr) < 0) return -1;
+    if (connect(s, (struct sockaddr *)&addr, sizeof addr) < 0) {
+        close(s);   /* chapter 6's debt rule applies to fds too */
+        return -1;
+    }
 
     char req[256];
     int n = snprintf(req, sizeof req, "GET %s HTTP/1.0\r\n\r\n", path);

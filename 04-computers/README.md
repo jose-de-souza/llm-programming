@@ -2,8 +2,11 @@
 
 # Chapter 4 — The stored-program computer
 
-Babbage designed one in the 1830s and Ada Lovelace wrote about programming
-it; Turing proved one machine could run them all (chapter 2); but the
+Babbage designed a *programmable* machine in the 1830s and Ada
+Lovelace wrote about programming it — though its program lived
+outside the machine, on punched cards, which is exactly the
+difference this chapter adds; Turing proved one machine could run
+them all (chapter 2); but the
 blueprint everyone built is von Neumann's 1945 EDVAC report: **put the
 instructions in the same memory as the data.** A program is then just
 numbers — loadable, copyable, writable by other programs (that's what a
@@ -12,11 +15,12 @@ unit all of it is measured in: the bit.
 
 ## The stored-program computer, explained
 
-### Memory: one long street of numbered houses
+### Memory: one long street of numbered mailboxes
 
-Strip away everything and a computer's memory is a single enormous row
-of **cells**, each holding one byte (8 bits — a number from 0 to 255),
-each with an **address**: cell 0, cell 1, cell 2, … Nothing else. Not
+Strip away everything and a computer's memory is a single enormous
+street of **mailboxes**, each holding one byte (8 bits — a number
+from 0 to 255), each with an **address**: box 0, box 1, box 2, …
+Nothing else. Not
 files, not pictures, not programs — those are all *interpretations*
 imposed on patterns of bytes. The byte `01000001` is the number 65, or
 the letter `A` (by the ASCII convention), or part of a machine
@@ -148,8 +152,10 @@ you are looking at von Neumann's idea with your own eyes.
 
 Things to try:
 
-- Change the message (fix the length byte `0e` in `mov edx` and the
-  file size field at offset 0x60 — or just make the message the same length).
+- Change the message (fix the length byte `0e` in `mov edx` and *both*
+  size fields at offsets 0x60 and 0x68 — filesz and memsz; miss the
+  second and Linux refuses to exec — or just make the message the same
+  length).
 - Change the exit code and check it: `./hello; echo $?`
 - Corrupt one opcode byte and run it — meet your first segfault, raw.
 

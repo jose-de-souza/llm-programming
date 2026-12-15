@@ -59,8 +59,13 @@ number**. The head starts on the rightmost digit, in state `carry`:
 | state | reads | → writes | moves | new state |
 |---|:-:|:-:|:-:|---|
 | carry | `1` | `0` | left | carry |
-| carry | `0` | `1` | — | **done** |
-| carry | blank | `1` | — | **done** |
+| carry | `0` | `1` | left | **done** |
+| carry | blank | `1` | left | **done** |
+
+(A Turing machine moves on *every* step by definition — in the two
+`done` rows the move simply no longer matters, but the code writes
+`"L"` there and so does this table, so you can compare them line by
+line.)
 
 Why does this work? Adding 1 in binary is exactly school addition with a
 carry: the rightmost `1`s turn into `0`s (carry propagates) until you

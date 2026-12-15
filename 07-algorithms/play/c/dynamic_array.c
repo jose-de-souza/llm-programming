@@ -31,8 +31,13 @@ static Array array_new(void) {
 
 static void array_push(Array *a, int value) {
     if (a->len == a->cap) {                     /* full: double and copy */
+        /* never p = realloc(p, ...): if realloc fails it returns NULL
+         * and the only pointer to the old block is gone — leak AND
+         * crash. Catch the result in a fresh name first. */
+        int *grown = realloc(a->data, 2 * a->cap * sizeof(int));
+        if (!grown) { perror("realloc"); exit(1); }
+        a->data = grown;
         a->cap *= 2;
-        a->data = realloc(a->data, a->cap * sizeof(int));
         printf("        [grew to capacity %zu — copied %zu elements]\n",
                a->cap, a->len);
     }

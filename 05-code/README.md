@@ -162,8 +162,6 @@ text.
 - **Backus et al., FORTRAN (1957)** and **Hopper's compilers (1952)** —
   the history is well told in the Computer History Museum's
   [software gallery](https://computerhistory.org/).
-- **Knuth, *The Art of Computer Programming* (1968-)** — algorithms as a
-  discipline; [his TAOCP page](https://www-cs-faculty.stanford.edu/~knuth/taocp.html).
 - **Abelson & Sussman, *SICP*** — [free full text](https://mitpress.mit.edu/sites/default/files/sicp/index.html);
   the languages-and-abstraction course, in Scheme (LISP's child).
 
@@ -171,13 +169,16 @@ text.
 
 - 🎬 [Harvard CS50](https://cs50.harvard.edu/x/) — free; C and Python,
   taught with showmanship.
-- 🎬 [MIT 6.006](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) —
-  algorithms, free on OpenCourseWare.
+- 🌐 Nystrom, [*Crafting Interpreters*](https://craftinginterpreters.com/) —
+  free full text; build a real language, twice, and rungs 2-4 become
+  muscle memory.
+- 🌐 [Compiler Explorer (godbolt.org)](https://godbolt.org/) — paste C
+  on the left, watch the assembly change live on the right as you
+  type; this chapter's `gcc -S` exercise as a playground.
 - 🌐 [Teach Yourself CS](https://teachyourselfcs.com/) — the curated map
   for everything in this chapter.
 - 📖 Kernighan & Ritchie, *The C Programming Language* — still the model
-  of technical writing.
-- 📖 Knuth, *TAOCP* — the reference shelf.
+  of technical writing (chapter 6 is built around it).
 
 **Next:** [Chapter 6 — The C language](../06-c-language/), where the
 ladder's crucial rung gets a chapter of its own — pointers, manual

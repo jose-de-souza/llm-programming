@@ -85,5 +85,17 @@ int main(void) {
            "longest chain above; that's your real worst-case lookup.\n"
            "Real tables watch chains grow and double N_BUCKETS (same\n"
            "amortized trick as dynamic_array.c).\n");
+
+    /* chapter 6's rule 3, applied to a whole structure: every chain
+     * is a linked list, so freeing the table is linked_list.c's free
+     * loop, once per bucket — and both the entry AND its strdup'd
+     * key are debts. */
+    for (int b = 0; b < N_BUCKETS; b++)
+        for (Entry *e = t.bucket[b]; e;) {
+            Entry *next = e->next;
+            free(e->key);
+            free(e);
+            e = next;
+        }
     return 0;
 }

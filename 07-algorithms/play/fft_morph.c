@@ -24,6 +24,7 @@
 #include <complex.h>
 #include <math.h>
 #include <stdio.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -160,6 +161,7 @@ static void show_ascii(double img[SIZE][SIZE]) {
 
 static void write_pgm(double img[SIZE][SIZE], const char *path) {
     FILE *f = fopen(path, "wb");
+    if (!f) { perror(path); return; }
     fprintf(f, "P5\n%d %d\n255\n", SIZE, SIZE);     /* the whole format */
     for (int y = 0; y < SIZE; y++)
         for (int x = 0; x < SIZE; x++) {
@@ -239,7 +241,8 @@ int main(void) {
     animate(fades,  "act 2: spectra mixed linearly = a plain X->O crossfade");
     animate(morphs, "act 3: magnitude+phase morph — the shapes actually melt");
 
-    mkdir("morph_frames", 0755);
+    if (mkdir("morph_frames", 0755) < 0 && errno != EEXIST)
+        perror("morph_frames");
     char path[64];
     for (int i = 0; i < FRAMES; i++) {
         snprintf(path, sizeof path, "morph_frames/crossfade_%02d.pgm", i);

@@ -53,6 +53,7 @@ dl 07-algorithms/cooley-tukey/cooley-tukey-1965-machine-calculation-of-complex-f
 dl 08-internet/brin-page/brin-page-1998-anatomy-of-a-search-engine.pdf \
    "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf"
 
+# 8 note — Cerf & Kahn 1974 (TCP/IP): IEEE paywall, link-only in the README
 # 9 — statistics & ML
 dl 09-statistics-ml/bayes/bayes-1763-essay-doctrine-of-chances.pdf \
    "https://www.york.ac.uk/depts/maths/histstat/essay.pdf"

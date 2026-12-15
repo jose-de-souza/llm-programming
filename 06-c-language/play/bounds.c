@@ -72,6 +72,12 @@ int main(void) {
            "    mailboxes: those letters, read as a number, are the new\n"
            "    'balance'. This is a BUFFER OVERFLOW — and in C, nothing\n"
            "    stops it at runtime. The program keeps running, wrong.\n\n");
+    printf("    and the number is no mystery (chapter 4: bytes ARE\n"
+           "    numbers). The spill was 'a','n','o','\\0' = hex %02x %02x\n"
+           "    %02x %02x; read little-endian as an int that is\n"
+           "    0x%08x = %d — the 'random' balance, decoded.\n\n",
+           "ano"[0], "ano"[1], "ano"[2], 0,
+           (unsigned)acc.balance, acc.balance);
 
     printf("act 3 — the two habits that make it impossible\n\n");
     struct account safe;

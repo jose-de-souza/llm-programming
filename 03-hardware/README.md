@@ -29,8 +29,10 @@ two). The transistor is the same idea — a current controlling a current
 inside a solid crystal. That is the entire headline, and it is enough
 to change everything, because a device with no moving parts can be made
 small. Absurdly small. A relay is a centimeter; a modern transistor is
-~50 atoms across; your laptop's CPU holds more transistors than there
-are neurons in your brain, switching billions of times a second.
+~50 atoms across; your laptop's CPU holds tens of billions of
+transistors — within a small factor of the ~86 billion neurons in
+your brain, and the biggest chips have already crossed that line —
+switching billions of times a second.
 
 ### How it works, without the quantum mechanics
 
@@ -260,9 +262,14 @@ way around? Both emitters to ground?
 Why it blinks: when Q1 switches on, its falling collector voltage yanks
 Q2's base low through the capacitor, forcing Q2 off; the capacitor then
 recharges through the 47 kΩ until Q2 flips on and does the same to Q1.
-Flip, flop, ~1.4 s per cycle with these values. Swap the 10 µF for 1 µF
-and it blinks 10× faster — you are *hearing* RC time constants, the
-clock-speed knob of every computer.
+Flip, flop — the period is T ≈ 1.4 × RC (precisely 2·ln2·RC), so with
+47 kΩ and 10 µF each full cycle takes ≈ 0.65 s, each LED on for about
+a third of a second. Swap the 10 µF for 1 µF and it blinks 10×
+faster — you are *hearing* RC time constants, the clock-speed knob of
+every computer. (Swap in 100 nF and the blink hits ~150 Hz: both LEDs
+appear dimly, steadily on, because your eye fuses above ~50 Hz —
+you've built a clock too fast to see, which is what every CPU clock
+is.)
 
 This circuit is also the ancestor of the **flip-flop**: cross-coupled
 switches = 1 bit of memory. LEDs flashing on your desk and the RAM in

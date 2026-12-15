@@ -114,12 +114,14 @@ static void sort_race(void) {
     }
     double n = 100000000.0;   /* a hundred million items */
     double est = secs_per_cmp * n * n / 2.0;
+    double est_q = secs_per_cmp * n * 26.6;  /* log2(1e8) = 26.6 */
     printf("\nDoubling n ~4x-es bubble's work, ~2x-es quicksort's.\n");
-    printf("Extrapolation: bubble-sorting 100 million items on this\n"
-           "machine = %.0f YEARS. Quicksort: under a minute.\n",
-           est / 3600 / 24 / 365);
-    printf("Same machine, same language, same answer — only the exponent\n"
-           "differs. That difference is the subject of this chapter.\n");
+    printf("Extrapolation, from the SAME measured cost per comparison:\n"
+           "bubble-sorting 100 million items on this machine = %.0f\n"
+           "YEARS; quicksort = %.0f seconds. Same machine, same rate —\n"
+           "only the exponent differs.\n",
+           est / 3600 / 24 / 365, est_q);
+    printf("That difference is the subject of this chapter.\n");
 }
 
 int main(void) {

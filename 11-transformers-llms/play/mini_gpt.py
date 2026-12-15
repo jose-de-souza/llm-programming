@@ -145,7 +145,13 @@ def train(steps, data_file):
     start = 0
     if os.path.exists(CKPT):
         ckpt = torch.load(CKPT, map_location="cpu")
-        model.load_state_dict(ckpt["model"])
+        try:
+            model.load_state_dict(ckpt["model"])
+        except RuntimeError:
+            raise SystemExit(
+                f"{CKPT} was trained with a different architecture "
+                f"(did you change N_LAYER/N_EMBD/BLOCK?). Delete it "
+                f"to start fresh.")
         start = ckpt["step"]
         print(f"resuming from step {start}")
     n_params = sum(p.numel() for p in model.parameters())

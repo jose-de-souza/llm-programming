@@ -173,8 +173,10 @@ opening night. Every serious ML result you will ever read is quoted on
 held-out data, and now you know why.
 
 And notice what happened to the word "correct." Chapter 7 would call
-one wrong answer in 200 a bug to be fixed; Play 2 scores 196/200 on
-unseen noisy images and we call it a *success*. That redefinition —
+one wrong answer in 200 a bug to be fixed; Play 2 ends by cranking
+the noise until its score slides — 200/200, 199, 193, 178 — and
+every one of those is reported as a *result*, not a failure. That
+redefinition —
 from **correctness** (provable, binary, chapter 2's world) to
 **accuracy** (statistical, measured on new questions) — is the real
 price of the paradigm. You give up certainty; you buy behavior nobody
@@ -250,17 +252,24 @@ X-detector; it condensed out of examples. And C makes the model's
 true size undisguisable: the entire "brain" is `double weights[25];
 double bias;` — 26 numbers, printed at the end as the 5×5 template
 grid they secretly are. (That stays true when 26 becomes 175 billion
-in chapter 11.) And note the exam protocol: the final 196/200 score
-is measured on **freshly generated noisy images the training never
-contained** — new questions, per the generalization section above.
+in chapter 11.) Note the exam protocol: every score is measured on
+**freshly generated noisy images the training never contained** —
+new questions, per the generalization section above. And the final
+act turns the noise dial from 2 flipped pixels to 12 and prints the
+score at each setting: 200/200 holds until ~8 flips, then slides
+gracefully — 199, 193, 178 — where chapter 2's correctness was a
+cliff. Degrading *gracefully* under bad input is the paradigm's
+compensation for giving up certainty.
 Things to try:
 
 - Add a third letter. One neuron can't do three classes — you'll need
   one neuron per letter voting (do it! ~20 lines of C).
 - Try teaching it XOR of two inputs and watch it fail forever —
   Minsky & Papert, reproduced on your laptop.
-- Raise the noise from 2 flips to 6 and find the neuron's breaking
-  point.
+- Before running, predict where the degradation curve crosses 50%:
+  X and O disagree on ~16 of 25 pixels, so flipping ~8 of those
+  halves the evidence — the curve should hit coin-flip territory
+  around 12-13 flips. Extend the loop to 16 flips and check.
 
 ## Play 3 — 1913: a counting machine babbles
 
@@ -287,7 +296,7 @@ generalization section, live.
 gcc -Wall -O2 -o chatbot chatbot.c -lm && ./chatbot
 ```
 
-A chatbot in ~250 lines of pure C, no libraries, built from nothing
+A chatbot in ~300 lines of pure C, no libraries, built from nothing
 but this chapter: **naive Bayes** (Play 1's algorithm, unchanged)
 reads your line and decides what *kind* of thing you said — greeting,
 feelings, question, farewell — and prints its confidence; a **Markov
@@ -321,9 +330,9 @@ list — and the list is the rest of this book. This bot will return,
 upgraded, in each remaining chapter; here is the roadmap, failure by
 failure:
 
-1. **It forgets everything after one word.** The reply "alice was
+1. **It forgets everything after one word.** Play 3's "alice was
    beginning to an end" is grammatical pair-by-pair and senseless as
-   a whole. Brute-force fix: remember 2, 3, 4 words back. Try it —
+   a whole — and the bot's replies wander the same way. Brute-force fix: remember 2, 3, 4 words back. Try it —
    the table explodes (every context you'll ever meet becomes rarer,
    most have been seen zero times, and the model falls silent or
    quotes verbatim). **Counting cannot reach long context. Attention

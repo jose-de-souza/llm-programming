@@ -30,8 +30,8 @@ backward pass you hand-checked in chatbot_v3.c.
 
 LoRA, the one new trick: the base model's matrices are frozen, and
 each gets a small low-rank patch (a few thousand numbers) that IS
-trained. You train ~0.2% of the weights, which is why this fits in
-laptop memory. (Same idea the industry uses to customize models
+trained. You train ~1.4% of the weights (1.84M of 135M — the script
+prints the exact figure), which is why this fits in laptop memory. (Same idea the industry uses to customize models
 cheaply.)
 """
 
@@ -63,7 +63,7 @@ def fmt(instruction, response=None):
     return text
 
 
-def load_examples(maxlen, n=2000):
+def load_examples(tok, maxlen, n=2000):
     """Dolly-15k: 15,000 instruction->response pairs written by
     (consenting, paid) humans at Databricks in 2023 — a tiny public
     cousin of InstructGPT's step-1 demonstrations. Examples are kept
@@ -72,12 +72,22 @@ def load_examples(maxlen, n=2000):
     have answered"."""
     from datasets import load_dataset
 
-    max_chars = maxlen * 4  # ~4 characters per token
+    max_chars = maxlen * 6  # cheap pre-filter; the real check is below
     ds = load_dataset("databricks/databricks-dolly-15k", split="train")
     ds = ds.filter(lambda r: r["context"] == "" and
                    len(r["instruction"]) + len(r["response"]) < max_chars)
-    ds = ds.shuffle(seed=1).select(range(min(n, len(ds))))
-    return [fmt(r["instruction"], r["response"]) for r in ds]
+    ds = ds.shuffle(seed=1)
+    kept = []
+    for r in ds:
+        text = fmt(r["instruction"], r["response"])
+        # the REAL fit test, in tokens, scaffold included: a truncated
+        # example loses its end-of-text token and quietly un-teaches
+        # "stop when you have answered" — so over-length is dropped
+        if len(tok.encode(text)) < maxlen:  # < leaves room for eos
+            kept.append(text)
+        if len(kept) == n:
+            break
+    return kept
 
 
 def train(steps, lr, maxlen, batch, resume):
@@ -99,9 +109,9 @@ def train(steps, lr, maxlen, batch, resume):
             target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
         )
         model = get_peft_model(model, lora)
-    model.print_trainable_parameters()  # ~0.2% — read that line twice
+    model.print_trainable_parameters()  # ~1.4% — read that line twice
 
-    texts = [t + tok.eos_token for t in load_examples(maxlen)]
+    texts = [t + tok.eos_token for t in load_examples(tok, maxlen)]
 
     def collate(rows):
         enc = tok(rows, truncation=True, max_length=maxlen,

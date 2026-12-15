@@ -107,6 +107,12 @@ int main(int argc, char **argv) {
 
     printf("\nact 3 — the H-I cable is cut; the network heals itself\n");
     link_cost['H' - 'A']['I' - 'A'] = link_cost['I' - 'A']['H' - 'A'] = 0;
+    /* honest note: converge() rebuilds every table from scratch,
+     * which sidesteps distance-vector's famous failure mode. Real
+     * routers UPDATE stale tables in place, and two neighbours can
+     * then lure each other into counting costs up forever —
+     * "count to infinity", the reason RIP declares 16 = infinity
+     * and this demo's packets carry a TTL. */
     printf("        reconverged after %d rounds\n", converge());
     send_packet(0, 8);
 

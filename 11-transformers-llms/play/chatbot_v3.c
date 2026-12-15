@@ -15,8 +15,10 @@
  *   residual connections and a 2-layer MLP
  *   trained end to end with hand-written backprop and Adam
  *
- * ~13,000 parameters. GPT-3 is this file times thirteen million,
- * plus the industry machinery the README's final section describes.
+ * The program counts its own parameters at startup (about ten
+ * thousand, depending on vocabulary). GPT-3 is this file times
+ * eighteen million, plus the industry machinery the README's final
+ * section describes.
  *
  * Because the backward pass is hand-derived, act 0 makes the program
  * check its own calculus: every printed gradient is compared against
@@ -283,13 +285,19 @@ static double forward_seq(const int *t, int L)
         }
     }
 
-    /* project, add back (residual), then the MLP, add back again */
+    /* project, add back (residual), then the MLP, add back again.
+     * Compile with -DNO_ATTN to sever the attention path (forward
+     * AND backward stay consistent) and measure what it was worth. */
     for (int i = 0; i < L; i++) {
         for (int c = 0; c < DM; c++) {
+#ifdef NO_ATTN
+            h[i][c] = x[i][c];
+#else
             double s = 0;
             for (int r = 0; r < DM; r++)
                 s += ao[i][r] * Wo[r][c];
             h[i][c] = x[i][c] + s;
+#endif
         }
         for (int c = 0; c < HID; c++) {
             double s = b1[c];
@@ -389,6 +397,7 @@ static void backward_seq(const int *t, int L)
         /* residual 1: h = x + Wo(ao) */
         for (int c = 0; c < DM; c++)
             dx[i][c] += dh[i][c];
+#ifndef NO_ATTN
         for (int r = 0; r < DM; r++) {
             double s = 0;
             for (int c = 0; c < DM; c++) {
@@ -397,9 +406,11 @@ static void backward_seq(const int *t, int L)
             }
             dao[i][r] = s;
         }
+#endif
     }
 
     /* through the attention itself */
+#ifndef NO_ATTN
     for (int i = 0; i < L; i++) {
         double da[T], ds[T];
         for (int j = 0; j <= i; j++) {
@@ -421,6 +432,7 @@ static void backward_seq(const int *t, int L)
             }
         }
     }
+#endif
 
     /* through the three projections, into the embeddings */
     for (int i = 0; i < L; i++) {
@@ -568,8 +580,12 @@ int main(void)
            worst < 1e-4 ? "— the calculus holds." : "— BUG, do not trust!");
 
     printf("=== Act 1: training a transformer on a laptop's C ===\n\n");
-    printf("  ~13,000 parameters, %d sentences, random-guess loss\n",
-           NSENT);
+    long n_params = (long)trained_vocab * DM + (long)T * DM +
+                    4L * DM * DM + (long)DM * HID + HID +
+                    (long)HID * DM + DM;
+    printf("  %ld parameters (counted, not estimated), %d sentences,\n",
+           n_params, NSENT);
+    printf("  random-guess loss\n");
     printf("  ln(%d) = %.2f. (GPT-3: 175 billion parameters, half a\n",
            trained_vocab, log((double)trained_vocab));
     printf("  trillion words — same loop, same loss, same nudge.)\n\n");
@@ -591,7 +607,7 @@ int main(void)
             total += forward_seq(sent[s], len[s]);
             backward_seq(sent[s], len[s]);
             /* big steps early, small steps once in the valley */
-            adam_step(ep < 300 ? 0.003 : 0.001);
+            adam_step(ep < 150 ? 0.003 : 0.001);
         }
         if (ep == 1 || ep % 200 == 0)
             printf("  epoch %4d   loss %.3f\n", ep, total / NSENT);

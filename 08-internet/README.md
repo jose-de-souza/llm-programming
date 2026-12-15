@@ -96,7 +96,7 @@ decade, its size created a new problem.
 
 ### PageRank: importance as probability
 
-By 1998 the web had ~25 million pages. Keyword search alone drowns: ten
+By 1998 Google's first index held 24 million pages (the web itself was already several times larger). Keyword search alone drowns: ten
 thousand pages contain your words — which first? Early engines ranked by
 word frequency, which page authors promptly gamed (invisible repeated
 keywords, etc.). Brin and Page's move: stop trusting what a page *says
@@ -118,7 +118,7 @@ finding level, and after a few dozen rounds the numbers stop changing —
 they *converge* to the answer (the fixed point; in linear-algebra
 language, an eigenvector, computed by exactly this
 "multiply-and-repeat" — the same operation, it turns out, that chapters
-8-9 spend billions of: multiply a vector by a matrix, repeat).
+10-11 spend billions of: multiply a vector by a matrix, repeat).
 
 The self-referential definition became a self-correcting defense:
 making a page *look* important now requires links from genuinely
@@ -143,9 +143,14 @@ calls — `socket`, `bind`, `listen`, `accept` — with nothing hidden.)
 The `-v` output shows the whole 1990 design, still running the world:
 `GET /hello`, `200 OK`, headers, blank line, page. It's text all the
 way down — and the server prints every **raw request** it receives,
-so you see exactly what your browser says. Change the HTML; add a
-route; crash it with a 3000-byte path and then fix it (hint: the
-`%255s` in the `sscanf` is doing chapter 6's bounds discipline).
+so you see exactly what your browser says. Ask for `/secret` and
+meet the *other* famous status line, 404. Change the HTML; add a
+route. Then run the bounds experiment in the right order: fire a
+3000-byte path at it first — it survives, because the `%255s` in
+the `sscanf` is chapter 6's bounds discipline already standing
+guard. Now delete the `255` and fire again: you've re-created the
+bug class that ate the 1990s web. The fix is putting the fence
+back.
 
 ## Play 2 — PageRank on a web you control
 
@@ -173,8 +178,10 @@ a dozen iterations of multiply-and-add.
   Appendix A frets about advertising-funded search engines being
   "inherently biased." Read it twice.
 - **Cerf & Kahn, "A Protocol for Packet Network Intercommunication"
-  (1974)** — TCP/IP; the story, told by the people who did it, in the
-  Internet Society's [Brief History of the Internet](https://www.internetsociety.org/internet/history-internet/brief-history-internet/).
+  (1974)** — TCP/IP's founding paper (IEEE holds it behind a paywall,
+  so it isn't mirrored here); the story, told by the people who did
+  it, in the Internet Society's
+  [Brief History of the Internet](https://www.internetsociety.org/internet/history-internet/brief-history-internet/).
 
 ## Going deeper
 

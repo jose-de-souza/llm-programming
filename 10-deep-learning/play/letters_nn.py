@@ -4,7 +4,7 @@
 This is the Rumelhart-Hinton-Williams (1986) recipe with nothing hidden:
 one hidden layer, the forward pass, the backward pass (the four lines
 marked BACKPROP), and gradient descent. It learns to read the letters
-A C E H L T from noisy 7x5 images. One perceptron (chapter 07) cannot do
+A C E H L T from noisy 7x5 images. One perceptron (chapter 9) cannot do
 this; one hidden layer can — that is the whole deep learning story in
 miniature.
 

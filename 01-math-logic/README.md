@@ -5,7 +5,7 @@
 > *"We ought no longer to regard Logic as a part of Philosophy; it belongs
 > to Mathematics."* — the program Boole started in 1854.
 
-## The bridge from high school
+### The high-school bridge
 
 Everything in this chapter is high-school algebra with one twist. You know
 how to work with equations like `x·y` and `1 − x` over ordinary numbers.
@@ -186,7 +186,7 @@ NAND**. This sounds like a curiosity and is actually the economic
 foundation of the computer industry: a factory that can mass-produce
 *one* reliable two-input device can build anything (a NAND is two
 transistors — you will solder the equivalent in chapter 3, and build an
-adder from nothing but `nand()` in this chapter's code).
+adder from nothing but `nand()` in chapter 3's code).
 
 ### Where it cracked: Frege, Hilbert, Gödel
 
@@ -199,18 +199,22 @@ state all of mathematics. Hilbert then asked the natural question
 (1928): is there a mechanical procedure — truth-table-like, no insight
 required — that decides *every* statement in such a language?
 
-Gödel (1931) answered no, with a trick you can run yourself in this
-chapter's second script: assign every symbol a number, then encode a
-whole formula as a single (enormous) integer, so that *statements about
-numbers can refer to statements* — including themselves. Gödel built a
-statement that, decoded, says "this statement is unprovable," and the
-trap snaps shut: if it's provable the system proves a falsehood, and if
-it's unprovable it is a truth the system cannot reach. Either way, no
-mechanical procedure settles everything.
+Gödel (1931) shattered the larger hope behind that question, with a
+trick you can run yourself in this chapter's second script: assign
+every symbol a number, then encode a whole formula as a single
+(enormous) integer, so that *statements about numbers can refer to
+statements* — including themselves. Gödel built a statement that,
+decoded, says "this statement is unprovable," and the trap snaps
+shut: if it's provable the system proves a falsehood, and if it's
+unprovable it is a truth the system cannot reach. So no consistent
+axiom system can prove everything true — **completeness** is dead.
 
-Notice what the negative result *required*: a precise definition of
-"mechanical procedure." Supplying one is the subject of chapter 2, and
-the definition turned out to be a design for a computer.
+But Hilbert's question proper — is there a mechanical *decision
+procedure*? — survived Gödel by five years. Answering it required
+something nobody had: a precise definition of "mechanical procedure."
+Church and Turing supplied one in 1936 and proved the answer is no —
+and Turing's definition turned out to be a design for a computer.
+That is chapter 2.
 
 ## Play
 

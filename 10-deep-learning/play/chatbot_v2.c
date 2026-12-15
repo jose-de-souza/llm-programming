@@ -20,7 +20,8 @@
  * "happy" and "sad", which DO continue that way. Evidence flowing
  * between similar words: that is the whole upgrade.
  *
- * Pure C, no libraries beyond libc + libm. ~15k parameters.
+ * Pure C, no libraries beyond libc + libm. 6,247 parameters —
+ * the program counts them at startup, so the number can't drift.
  *
  *   gcc -Wall -Wextra -O2 -o chatbot_v2 chatbot_v2.c -lm && ./chatbot_v2
  */
@@ -312,7 +313,11 @@ static void say(int c1, int c2)
 
 int main(void)
 {
-    srand((unsigned)time(NULL));
+    /* Fixed seed for TRAINING, so the acts below print the same
+     * story on every machine (the REPL re-seeds from the clock).
+     * Try other seeds: most give the same picture; a rare one
+     * overfits and act 3 weakens — chapter 9's exam section, live. */
+    srand(42);
     word_id("<s>");
     word_id("</s>");
 
@@ -329,6 +334,8 @@ int main(void)
         bigram_count[prev][E]++;
     }
     int trained_vocab = nv;
+    int n_params = trained_vocab * D + (CTX * D + 1) * H +
+                   (H + 1) * trained_vocab;
 
     for (int i = 0; i <= CTX * D; i++)
         for (int h = 0; h < H; h++)
@@ -340,6 +347,8 @@ int main(void)
     printf("  is %d learned numbers; a %d-neuron hidden layer reads\n",
            D, H);
     printf("  the two previous words and scores every next word.\n");
+    printf("  Total brain: %d parameters, counted, not estimated.\n",
+           n_params);
     printf("  Random guessing would score loss = ln(%d) = %.2f.\n\n",
            trained_vocab, log((double)trained_vocab));
 
@@ -381,7 +390,23 @@ int main(void)
     printf("  \"feel glad\":  count(glad -> today) = %d. Mute. Forever.\n",
            bigram_count[word_id("glad")][word_id("today")]);
     forward(word_id("feel"), word_id("glad"));
-    printf("  This model, same question:  P(today | feel glad) = %.0f%%\n",
+    printf("  This model, same question — top three guesses:\n\n");
+    int used2[3] = { -1, -1, -1 };
+    for (int kk = 0; kk < 3; kk++) {
+        int best = -1;
+        double bs = -1;
+        for (int v = 2; v < nv; v++) {
+            if (v == used2[0] || v == used2[1])
+                continue;
+            if (prob[v] > bs) {
+                bs = prob[v];
+                best = v;
+            }
+        }
+        used2[kk] = best;
+        printf("    %-10s %4.0f%%\n", vocab[best], bs * 100);
+    }
+    printf("\n  P(today | feel glad) = %.0f%%\n",
            prob[word_id("today")] * 100);
     printf("\n  It transferred what it knew about \"happy\" and \"sad\"\n");
     printf("  to \"glad\", because they became neighbours. Evidence\n");
@@ -395,6 +420,8 @@ int main(void)
     printf("  random points and get sculpted while you chat. The\n");
     printf("  [surprise] figure is the model's loss on YOUR line —\n");
     printf("  watch it fall as it gets used to you. Say bye to leave.\n\n");
+
+    srand((unsigned)time(NULL)); /* fresh dice for the conversation */
 
     char line[512];
     int ids[MAXT];
@@ -436,9 +463,6 @@ int main(void)
             }
         }
 
-        if (bigram_count[S][ids[0]] == 0 && n == 1 &&
-            strcmp(vocab[ids[0]], "bye") == 0)
-            break;
         if (strstr(line, "bye") || strstr(line, "goodbye"))
             break;
     }
