@@ -32,6 +32,8 @@ __pycache__/
 
 # generated frames (chapter 7)
 morph_frames/
+assistant-lora/
+11-transformers-llms/play/tinystories.txt
 
 # training artifacts
 11-transformers-llms/play/shakespeare.txt

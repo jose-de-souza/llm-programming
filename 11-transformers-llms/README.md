@@ -306,12 +306,81 @@ Things to try:
   same file live, and [nanoGPT](https://github.com/karpathy/nanoGPT)
   reproduces actual GPT-2 if you have the GPUs.
 
-### Want a real conversation locally?
+## Play 3 — your own model, for real
 
-Skip the training and run someone else's weights: `ollama` or Hugging
-Face's `transformers` will run small open models (Qwen, Llama, Gemma
-classes) on a laptop. Instructive in a different way: you'll feel the gap
-between 0.8M and 8B parameters.
+The obvious frustration at this point in the book deserves to be
+said out loud: *you came all this way — can't you train your own
+model and have a USEFUL conversation with it?* The honest arithmetic
+first: a from-scratch GPT-3-class pretraining run is thousands of
+GPU-years; your laptop, running flat out, delivers about a
+GPU-decade per decade. The scaling laws you just read are not a
+pep talk — they are the bill. **But the industry doesn't pay that
+bill twice either.** Nobody retrains from scratch: the expensive
+pretraining produces a *base* model, and every assistant you've ever
+used was then **made** from one by small, cheap, targeted training —
+and that part fits on your machine. So here are the two trainings
+you genuinely can do, plus the honest baseline:
+
+**Rung 1 — from-scratch coherence (the TinyStories surprise).**
+In 2023, Eldan & Li asked how small a model can be and still speak
+*coherent English* — and the answer, if you shrink the **world**
+instead of just the model, is "almost absurdly small": trained on
+millions of synthetic children's stories that use only a
+four-year-old's vocabulary, models of 1-10M parameters (mini_gpt's
+size!) write fluent, grammatical, even *plot-consistent* little
+stories. The paper is in [eldan-li/](eldan-li/), and the corpus is
+free: swap it in for Shakespeare —
+
+```bash
+pip install datasets
+python3 -c "from datasets import load_dataset; \
+  open('play/tinystories.txt','w').write('\n'.join( \
+  r['text'] for r in load_dataset('roneneldan/TinyStories', \
+  split='train').select(range(200000))))"
+python3 play/mini_gpt.py train   # point it at tinystories.txt
+```
+
+— train overnight, and *weights you trained from random noise, on
+your own machine,* will tell you a story about a little dog named
+Spot. Not useful; genuinely coherent; entirely yours. That's the
+from-scratch ceiling on a laptop, and reaching it feels better than
+any downloaded model.
+
+**Rung 2 — make your own assistant (the industry's actual move).**
+
+```bash
+pip install torch transformers datasets peft
+python3 play/make_assistant.py chat --base    # the "before" photo
+python3 play/make_assistant.py train          # ~1-3 h on CPU
+python3 play/make_assistant.py chat           # the "after" — yours
+```
+
+`make_assistant.py` downloads a real pretrained **base** model
+(SmolLM2-135M — 135M parameters of someone else's megawatts, openly
+licensed) and then runs *your* training loop on it: 2,000
+human-written instruction→answer pairs (the public Dolly dataset — a
+small cousin of InstructGPT's step-1 demonstrations), LoRA so that
+only ~0.2% of the weights train (the rest stay frozen — that's why
+it fits in laptop memory), and the same forward-loss-backward-nudge
+loop as everything since chapter 10. Talk to the base model first:
+it *continues* your words — ask a question, get three more
+questions, or a drifting forum post. Then talk to yours: the same
+mountain of weights, patched by an evening of your training, now
+answers in turns and stops when it's done. The before/after is the
+entire alignment story, felt in your own terminal — and the "after"
+is a model *you* trained, kept in a few MB of adapter weights you
+can back up, share, or keep retraining. (Swap in SmolLM2-360M, or
+1.7B with any GPU, and the same script makes a visibly smarter
+assistant. Add your own examples to the training set and it will
+answer *your way* — that's all a persona ever was.)
+
+**Rung 3 — the baseline, to feel the bill.** Now run a frontier-ish
+open model for comparison: `ollama` serves 4-8B-parameter models
+(Qwen, Llama, Gemma classes) on a laptop. The distance between your
+135M assistant and that — and between that and the frontier — is the
+scaling laws, experienced instead of plotted. You now know, from
+your own hands, exactly which parts of a chatbot are ideas (you built
+every one of them, in C) and which parts are purchased electricity.
 
 ## The groundbreaking works (all in this directory)
 
@@ -331,6 +400,9 @@ between 0.8M and 8B parameters.
   [hoffmann/hoffmann-2022-chinchilla-compute-optimal.pdf](hoffmann/hoffmann-2022-chinchilla-compute-optimal.pdf)
 - **Ouyang et al. (2022), InstructGPT / RLHF** —
   [ouyang/ouyang-2022-instructgpt-rlhf.pdf](ouyang/ouyang-2022-instructgpt-rlhf.pdf)
+- **Eldan & Li (2023), TinyStories** — how small can a model be and
+  still speak coherent English? (Play 3's rung 1) —
+  [eldan-li/eldan-li-2023-tinystories.pdf](eldan-li/eldan-li-2023-tinystories.pdf)
 
 Suggested order: Vaswani → GPT-2 → GPT-3 (skim) → InstructGPT → scaling
 laws. Read Bahdanau and BERT when you want the connective tissue.

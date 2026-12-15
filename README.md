@@ -45,7 +45,7 @@ PyTorch — the industry's tool — for the parts only scale can do.
 | 8 | [Networks & the web](08-internet/) | Cerf/Kahn 1974, Berners-Lee 1989, Brin/Page 1998 | serve the web from 90 lines of C and four system calls; run PageRank on a toy web |
 | 9 | [Probability learns](09-statistics-ml/) | Bayes 1763, Rosenblatt 1958, Weizenbaum 1966 | build a spam filter from a 1763 theorem; train a one-neuron perceptron (26 numbers of C) to read X vs O; **talk to a chatbot built from nothing but counts** — it learns your phrasing as you type |
 | 10 | [Neural networks](10-deep-learning/) | Rumelhart/Hinton/Williams 1986, AlexNet 2012 | **train a from-scratch network to read letters** (every line of backprop visible), then **a CNN that recognizes animals in photos**; the chatbot returns with learned word-vectors (pure C) |
-| 11 | [Transformers & LLMs](11-transformers-llms/) | Vaswani 2017, GPT-2/3, InstructGPT 2022 | **train a transformer written in 600 lines of C — it checks its own calculus, then shows you its attention**; then train a real GPT in PyTorch on your laptop and chat with it |
+| 11 | [Transformers & LLMs](11-transformers-llms/) | Vaswani 2017, GPT-2/3, InstructGPT 2022 | **train a transformer written in 600 lines of C — it checks its own calculus, then shows you its attention**; then train a real GPT in PyTorch, and **fine-tune an open base model into your own assistant** — weights you trained, answering your way |
 
 ## Quick start
 

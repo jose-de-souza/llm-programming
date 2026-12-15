@@ -89,5 +89,6 @@ dl 11-transformers-llms/brown/brown-2020-gpt3-few-shot-learners.pdf          "ht
 dl 11-transformers-llms/kaplan/kaplan-2020-scaling-laws.pdf                  "https://arxiv.org/pdf/2001.08361"
 dl 11-transformers-llms/hoffmann/hoffmann-2022-chinchilla-compute-optimal.pdf "https://arxiv.org/pdf/2203.15556"
 dl 11-transformers-llms/ouyang/ouyang-2022-instructgpt-rlhf.pdf              "https://arxiv.org/pdf/2203.02155"
+dl 11-transformers-llms/eldan-li/eldan-li-2023-tinystories.pdf                "https://arxiv.org/pdf/2305.07759"
 
 echo "done."

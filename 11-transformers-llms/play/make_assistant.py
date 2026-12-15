@@ -1,0 +1,173 @@
+"""make_assistant.py — train your OWN assistant, for real.
+
+The industry's open secret, stated plainly in this chapter's README:
+nobody trains from scratch twice. The pretraining run (megawatts,
+months) produces a BASE model that merely continues text; the
+assistant is then MADE from it with comparatively tiny training —
+and that second training fits on your machine. This script is that
+second training: InstructGPT's step 1 (fine-tune on demonstrations),
+on your laptop, on weights you keep.
+
+    pip install torch transformers datasets peft
+
+    python3 make_assistant.py train                # ~1-3 h on CPU
+    python3 make_assistant.py train --steps 100    # 15-min taste
+    python3 make_assistant.py chat                 # talk to YOURS
+    python3 make_assistant.py chat --base          # the before-photo
+
+What you should observe, and why it is the whole lesson:
+
+  chat --base   the raw base model CONTINUES your words — ask it a
+                question and it may answer, ask three more questions,
+                or drift into a forum post. It is an autocomplete.
+  chat          after your fine-tune, the SAME weights (99.8% of them
+                untouched) answer in user/assistant turns. You did
+                that, with ~2000 examples and one training loop.
+
+The loop below is the only loop this book has taught since chapter
+10 — forward, loss, backward, nudge — written with PyTorch doing the
+backward pass you hand-checked in chatbot_v3.c.
+
+LoRA, the one new trick: the base model's matrices are frozen, and
+each gets a small low-rank patch (a few thousand numbers) that IS
+trained. You train ~0.2% of the weights, which is why this fits in
+laptop memory. (Same idea the industry uses to customize models
+cheaply.)
+"""
+
+import argparse
+import sys
+
+import torch
+from torch.utils.data import DataLoader
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+BASE = "HuggingFaceTB/SmolLM2-135M"  # a real pretrained base model:
+#   135M parameters, trained by Hugging Face on ~2T tokens — the
+#   pretraining you are NOT paying for. Swap for SmolLM2-360M (or
+#   -1.7B with a GPU) and everything below still works, just better.
+ADAPTER_DIR = "assistant-lora"
+MAXLEN = 256
+
+
+def fmt(instruction, response=None):
+    """One fixed conversation format. The fine-tune's entire job is
+    to burn this shape into the model: User asks, Assistant answers,
+    then STOPS (the eos token is part of the lesson)."""
+    text = f"User: {instruction.strip()}\nAssistant:"
+    if response is not None:
+        text += f" {response.strip()}"
+    return text
+
+
+def load_examples(n=2000):
+    """Dolly-15k: 15,000 instruction->response pairs written by
+    (consenting, paid) humans at Databricks in 2023 — a tiny public
+    cousin of InstructGPT's step-1 demonstrations."""
+    from datasets import load_dataset
+
+    ds = load_dataset("databricks/databricks-dolly-15k", split="train")
+    ds = ds.filter(lambda r: r["context"] == "")  # plain Q->A only
+    ds = ds.shuffle(seed=1).select(range(min(n, len(ds))))
+    return [fmt(r["instruction"], r["response"]) for r in ds]
+
+
+def train(steps, lr):
+    from peft import LoraConfig, get_peft_model
+
+    tok = AutoTokenizer.from_pretrained(BASE)
+    tok.pad_token = tok.eos_token
+    model = AutoModelForCausalLM.from_pretrained(BASE)
+
+    # Freeze the mountain, train the patches.
+    lora = LoraConfig(
+        r=16, lora_alpha=32, lora_dropout=0.05, task_type="CAUSAL_LM",
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+    )
+    model = get_peft_model(model, lora)
+    model.print_trainable_parameters()  # ~0.2% — read that line twice
+
+    texts = [t + tok.eos_token for t in load_examples()]
+
+    def collate(batch):
+        enc = tok(batch, truncation=True, max_length=MAXLEN,
+                  padding=True, return_tensors="pt")
+        enc["labels"] = enc["input_ids"].clone()
+        enc["labels"][enc["attention_mask"] == 0] = -100  # don't
+        return enc  # score the padding
+
+    loader = DataLoader(texts, batch_size=4, shuffle=True,
+                        collate_fn=collate)
+    opt = torch.optim.AdamW(
+        [p for p in model.parameters() if p.requires_grad], lr=lr)
+
+    model.train()
+    step = 0
+    print(f"fine-tuning {BASE} for {steps} steps "
+          f"(Ctrl+C anytime; the adapter saves at the end)")
+    try:
+        while step < steps:
+            for batch in loader:
+                loss = model(**batch).loss   # forward + loss
+                loss.backward()              # backward (autograd)
+                opt.step()                   # nudge
+                opt.zero_grad()
+                step += 1
+                if step % 10 == 0 or step == 1:
+                    print(f"  step {step:4d}/{steps}   loss {loss.item():.3f}")
+                if step >= steps:
+                    break
+    except KeyboardInterrupt:
+        print("\ninterrupted — saving what you have")
+    model.save_pretrained(ADAPTER_DIR)
+    print(f"saved your assistant's patch to {ADAPTER_DIR}/ "
+          f"(a few MB — the other 135M weights are the base model)")
+
+
+def chat(use_base):
+    tok = AutoTokenizer.from_pretrained(BASE)
+    model = AutoModelForCausalLM.from_pretrained(BASE)
+    if not use_base:
+        from peft import PeftModel
+        try:
+            model = PeftModel.from_pretrained(model, ADAPTER_DIR)
+        except Exception:
+            sys.exit(f"no adapter in {ADAPTER_DIR}/ — run "
+                     "'make_assistant.py train' first, or use --base")
+    model.eval()
+
+    who = "the RAW BASE model (an autocomplete)" if use_base \
+        else "YOUR assistant (base + your fine-tune)"
+    print(f"Chatting with {who}. Empty line or Ctrl+D quits.\n")
+    while True:
+        try:
+            line = input("you> ").strip()
+        except EOFError:
+            print()
+            break
+        if not line:
+            break
+        prompt = line if use_base else fmt(line)
+        ids = tok(prompt, return_tensors="pt")
+        out = model.generate(
+            **ids, max_new_tokens=120, do_sample=True, top_p=0.9,
+            temperature=0.7, pad_token_id=tok.eos_token_id)
+        text = tok.decode(out[0][ids["input_ids"].shape[1]:],
+                          skip_special_tokens=True)
+        # the fine-tuned model learned to stop; the base one won't,
+        # so cut it off at the point where it starts a new "User:"
+        print("bot>" + text.split("\nUser:")[0].rstrip())
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mode", choices=["train", "chat"])
+    ap.add_argument("--steps", type=int, default=1000)
+    ap.add_argument("--lr", type=float, default=2e-4)
+    ap.add_argument("--base", action="store_true",
+                    help="chat with the raw base model (no adapter)")
+    args = ap.parse_args()
+    if args.mode == "train":
+        train(args.steps, args.lr)
+    else:
+        chat(args.base)
