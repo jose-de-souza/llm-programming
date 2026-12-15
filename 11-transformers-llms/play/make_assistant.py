@@ -36,9 +36,12 @@ cheaply.)
 """
 
 import argparse
+import os
 import sys
 
 import torch
+
+torch.set_num_threads(os.cpu_count() or 1)  # use every core you own
 from torch.utils.data import DataLoader
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -60,19 +63,24 @@ def fmt(instruction, response=None):
     return text
 
 
-def load_examples(n=2000):
+def load_examples(maxlen, n=2000):
     """Dolly-15k: 15,000 instruction->response pairs written by
     (consenting, paid) humans at Databricks in 2023 — a tiny public
-    cousin of InstructGPT's step-1 demonstrations."""
+    cousin of InstructGPT's step-1 demonstrations. Examples are kept
+    only if they FIT in maxlen tokens: a truncated example loses its
+    end-of-text token, which would quietly un-teach "stop when you
+    have answered"."""
     from datasets import load_dataset
 
+    max_chars = maxlen * 4  # ~4 characters per token
     ds = load_dataset("databricks/databricks-dolly-15k", split="train")
-    ds = ds.filter(lambda r: r["context"] == "")  # plain Q->A only
+    ds = ds.filter(lambda r: r["context"] == "" and
+                   len(r["instruction"]) + len(r["response"]) < max_chars)
     ds = ds.shuffle(seed=1).select(range(min(n, len(ds))))
     return [fmt(r["instruction"], r["response"]) for r in ds]
 
 
-def train(steps, lr):
+def train(steps, lr, maxlen, batch):
     from peft import LoraConfig, get_peft_model
 
     tok = AutoTokenizer.from_pretrained(BASE)
@@ -87,16 +95,16 @@ def train(steps, lr):
     model = get_peft_model(model, lora)
     model.print_trainable_parameters()  # ~0.2% — read that line twice
 
-    texts = [t + tok.eos_token for t in load_examples()]
+    texts = [t + tok.eos_token for t in load_examples(maxlen)]
 
-    def collate(batch):
-        enc = tok(batch, truncation=True, max_length=MAXLEN,
+    def collate(rows):
+        enc = tok(rows, truncation=True, max_length=maxlen,
                   padding=True, return_tensors="pt")
         enc["labels"] = enc["input_ids"].clone()
         enc["labels"][enc["attention_mask"] == 0] = -100  # don't
         return enc  # score the padding
 
-    loader = DataLoader(texts, batch_size=4, shuffle=True,
+    loader = DataLoader(texts, batch_size=batch, shuffle=True,
                         collate_fn=collate)
     opt = torch.optim.AdamW(
         [p for p in model.parameters() if p.requires_grad], lr=lr)
@@ -164,10 +172,15 @@ if __name__ == "__main__":
     ap.add_argument("mode", choices=["train", "chat"])
     ap.add_argument("--steps", type=int, default=1000)
     ap.add_argument("--lr", type=float, default=2e-4)
+    ap.add_argument("--maxlen", type=int, default=MAXLEN,
+                    help="truncate examples to this many tokens "
+                         "(128 is ~2x faster than 256, slightly "
+                         "shorter answers)")
+    ap.add_argument("--batch", type=int, default=4)
     ap.add_argument("--base", action="store_true",
                     help="chat with the raw base model (no adapter)")
     args = ap.parse_args()
     if args.mode == "train":
-        train(args.steps, args.lr)
+        train(args.steps, args.lr, args.maxlen, args.batch)
     else:
         chat(args.base)

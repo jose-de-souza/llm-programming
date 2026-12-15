@@ -35,7 +35,15 @@ N_LAYER = 4      # stacked transformer blocks
 DATA_URL = ("https://raw.githubusercontent.com/karpathy/char-rnn/master/"
             "data/tinyshakespeare/input.txt")
 DATA_FILE = os.path.join(os.path.dirname(__file__), "shakespeare.txt")
-CKPT = os.path.join(os.path.dirname(__file__), "mini_gpt.pt")
+
+
+def ckpt_path(data_file):
+    """One checkpoint per corpus, so Shakespeare and TinyStories
+    don't overwrite each other."""
+    stem = os.path.splitext(os.path.basename(data_file))[0]
+    suffix = "" if stem == "shakespeare" else "-" + stem
+    return os.path.join(os.path.dirname(__file__),
+                        f"mini_gpt{suffix}.pt")
 
 
 class SelfAttention(nn.Module):
@@ -109,11 +117,13 @@ class MiniGPT(nn.Module):
 
 
 # ----------------------------------------------------------------- data
-def load_data():
-    if not os.path.exists(DATA_FILE):
+def load_data(data_file):
+    if not os.path.exists(data_file):
+        if data_file != DATA_FILE:
+            raise SystemExit(f"corpus not found: {data_file}")
         print(f"downloading tiny shakespeare (~1 MB) from\n  {DATA_URL}")
-        urllib.request.urlretrieve(DATA_URL, DATA_FILE)
-    text = open(DATA_FILE, encoding="utf-8").read()
+        urllib.request.urlretrieve(DATA_URL, data_file)
+    text = open(data_file, encoding="utf-8").read()
     chars = sorted(set(text))
     stoi = {c: i for i, c in enumerate(chars)}
     data = torch.tensor([stoi[c] for c in text], dtype=torch.long)
@@ -128,8 +138,9 @@ def get_batch(data, batch_size=32):
 
 
 # ----------------------------------------------------------------- modes
-def train(steps):
-    data, chars = load_data()
+def train(steps, data_file):
+    data, chars = load_data(data_file)
+    CKPT = ckpt_path(data_file)
     model = MiniGPT(len(chars))
     start = 0
     if os.path.exists(CKPT):
@@ -161,9 +172,11 @@ def train(steps):
     print(f"saved {CKPT} at step {step + 1}. Run: python3 mini_gpt.py chat")
 
 
-def chat():
+def chat(data_file):
+    CKPT = ckpt_path(data_file)
     if not os.path.exists(CKPT):
-        print("no checkpoint found — run 'python3 mini_gpt.py train' first")
+        print(f"no checkpoint at {CKPT} — run "
+              f"'python3 mini_gpt.py train' (same --data) first")
         return
     ckpt = torch.load(CKPT, map_location="cpu")
     chars = ckpt["chars"]
@@ -192,5 +205,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["train", "chat"])
     ap.add_argument("--steps", type=int, default=3000)
+    ap.add_argument("--data", default=DATA_FILE,
+                    help="text corpus to train on (default: Shakespeare; "
+                         "try tinystories.txt — see the README)")
     args = ap.parse_args()
-    (train(args.steps) if args.mode == "train" else chat())
+    (train(args.steps, args.data) if args.mode == "train"
+     else chat(args.data))

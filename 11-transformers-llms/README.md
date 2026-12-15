@@ -337,7 +337,8 @@ python3 -c "from datasets import load_dataset; \
   open('play/tinystories.txt','w').write('\n'.join( \
   r['text'] for r in load_dataset('roneneldan/TinyStories', \
   split='train').select(range(200000))))"
-python3 play/mini_gpt.py train   # point it at tinystories.txt
+python3 play/mini_gpt.py train --data play/tinystories.txt
+python3 play/mini_gpt.py chat  --data play/tinystories.txt
 ```
 
 — train overnight, and *weights you trained from random noise, on
@@ -351,9 +352,18 @@ any downloaded model.
 ```bash
 pip install torch transformers datasets peft
 python3 play/make_assistant.py chat --base    # the "before" photo
-python3 play/make_assistant.py train          # ~1-3 h on CPU
+python3 play/make_assistant.py train          # overnight on CPU
 python3 play/make_assistant.py chat           # the "after" — yours
 ```
+
+Honest clock: on a GPU, minutes; on a free laptop CPU, plan for an
+evening (and it's interruptible — Ctrl+C saves). On a *busy* CPU it
+crawls, so the script takes `--maxlen 64 --batch 1 --steps 150
+--lr 5e-4` for a leaner run that still teaches the format — fewer
+tokens per step is the knob that matters, and examples that don't
+fit are dropped rather than truncated (a truncated example loses its
+end-of-text token, quietly un-teaching "stop when you've answered" —
+the kind of detail you only learn by running things).
 
 `make_assistant.py` downloads a real pretrained **base** model
 (SmolLM2-135M — 135M parameters of someone else's megawatts, openly
