@@ -102,6 +102,36 @@ with nothing hidden, are the loop marked `ATTENTION` in
 `play/chatbot_v3.c`, where Play 1 prints the percentages for a real
 sentence.)
 
+One attention row is small enough for a pencil — do it once, in two
+dimensions. The current token's query is **q = [1, 0]**: "I'm looking
+for something that advertises like [1, 0]." Three earlier tokens
+hold keys **k₁ = [1, 0]** (a perfect match), **k₂ = [0, 1]**
+(orthogonal — nothing to do with the question), **k₃ = [−1, 0]** (an
+anti-match). Dot products, in order: **1, 0, −1**. Divide by √d = √2
+to keep scores tame (0.71, 0, −0.71), then softmax: exponentiate
+(2.03, 1.00, 0.49) and normalize —
+
+```
+attention weights:  0.58   0.28   0.14
+```
+
+58% of this token's attention on token 1 — and notice nobody gets
+*zero*: softmax de-emphasizes, it never silences, which is why
+attention is differentiable and trainable where a hard lookup
+wouldn't be. Now each attended token hands over its value — say
+v₁ = [2, 0], v₂ = [2, 2], v₃ = [0, 0] — and the output is the
+weighted average:
+
+```
+0.58·[2,0] + 0.28·[2,2] + 0.14·[0,0] = [1.72, 0.57]
+```
+
+Mostly token 1's message, a trace of token 2's, token 3 politely
+ignored. That vector is what gets folded into the current token's
+representation. Everything learned lives one step earlier: the three
+matrices that *manufactured* q, k and v from raw embeddings — those
+are the weights backprop sculpts.
+
 The full transformer is this, times everything: ~a hundred attention
 heads per layer so each can specialize, alternating with ordinary
 chapter-10 layers that digest what attention gathered; repeated for
@@ -259,7 +289,15 @@ lines of libc-and-libm C. Five acts:
    is still not in the corpus. v1's counts: 0, mute forever. v3's
    top guess after "i feel glad": **today**, at 80-98% — v2's
    embedding transfer is built in (the tied embeddings), and
-   attention reads the whole prefix, not a 2-word window.
+   attention reads the whole prefix, not a 2-word window. The act
+   closes the three-chapter **yardstick**: average surprise on this
+   sentence was infinite for v1, ~2.0 for v2, and v3's number prints
+   live — hovering around v2's, some runs better, some worse. The
+   output says so plainly, because it teaches the right lesson: on
+   four words a 2-word window already sees most of what matters;
+   attention is paid for *long* dependencies (act 2's "friend"
+   consulting "you" five words back), which no fixed window reaches
+   at any training budget.
 4. **Talk to it** — and it still learns your lines as you type, now
    by Adam steps.
 

@@ -316,7 +316,7 @@ generalization section, live.
 gcc -Wall -O2 -o chatbot chatbot.c -lm && ./chatbot
 ```
 
-A chatbot in ~300 lines of pure C, no libraries, built from nothing
+A chatbot in ~350 lines of pure C, no libraries, built from nothing
 but this chapter: **naive Bayes** (Play 1's algorithm, unchanged)
 reads your line and decides what *kind* of thing you said — greeting,
 feelings, question, farewell — and prints its confidence; a **Markov
@@ -332,6 +332,16 @@ shell* (the REPL — chapters 1 through 8) *around learned behavior*
 the training sentences at the top of the file are most of the
 program. Edit them — give it a new intent, new phrases — and you've
 changed the bot without touching an algorithm.
+
+Before the conversation starts, the program lays down a **yardstick**
+that chapters 10 and 11 will measure themselves against: the held-out
+sentence *"i feel glad today"*, scored by average surprise −ln P per
+word. For a counting model the table is brutal — `P(feel | i) = 0/3`,
+and "glad" isn't in the vocabulary at all — so the loss is
+**infinite**: a single zero count anywhere and the sentence is
+impossible, not merely unlikely. The upgrades in the next two
+chapters are, concretely, the story of making that number finite and
+then driving it down.
 
 A 1966 footnote it deserves: the first famous chatbot, Joseph
 Weizenbaum's **ELIZA**, was the *old* paradigm in a chatbot costume —

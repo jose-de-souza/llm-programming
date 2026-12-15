@@ -232,6 +232,56 @@ static void say(int intent)
 }
 
 /* ------------------------------------------------------------------ */
+/* The yardstick                                                       */
+/* ------------------------------------------------------------------ */
+
+/* look a word up WITHOUT adding it — so we can ask about words the
+ * bot has never met */
+static int find_id(const char *w)
+{
+    for (int i = 0; i < nv; i++)
+        if (strcmp(vocab[i], w) == 0)
+            return i;
+    return -1;
+}
+
+/* Every chatbot in this book (here, chapter 10's v2, chapter 11's v3)
+ * measures itself on the same held-out sentence, with the same ruler:
+ * the average surprise -ln P(word | context), lower is better. For
+ * this model P is a plain ratio of counts in the feelings chain. */
+static void yardstick(void)
+{
+    static const char *words[] = { "i", "feel", "glad", "today" };
+    printf("The yardstick — every version of this bot will be measured\n");
+    printf("on the sentence \"i feel glad today\" (never in training):\n\n");
+    int prev = S, dead = 0;
+    const char *prev_name = "<s>";
+    for (int k = 0; k <= 4; k++) {
+        const char *wname = k < 4 ? words[k] : "</s>";
+        int id = k < 4 ? find_id(words[k]) : E;
+        int cnt = 0, total = 0;
+        if (prev >= 0) {
+            for (int b = 0; b < nv; b++)
+                total += bigram[1][prev][b];
+            if (id >= 0)
+                cnt = bigram[1][prev][id];
+        }
+        printf("  P(%s | %s)  = %d/%d%s\n", wname, prev_name, cnt, total,
+               id < 0 ? "   <- \"glad\" is not even in the vocabulary"
+                      : cnt == 0 ? "   <- count zero" : "");
+        if (cnt == 0)
+            dead = 1;
+        prev = id;
+        prev_name = wname;
+    }
+    printf("\n  loss per word: INFINITE%s\n",
+           dead ? " (any zero is fatal: -ln 0)" : "");
+    printf("  Remember this number. Chapter 10's v2 scores ~2 per word\n");
+    printf("  on the same sentence — finite, where counting is infinitely\n");
+    printf("  surprised — by a mechanism counting cannot reach.\n\n");
+}
+
+/* ------------------------------------------------------------------ */
 /* The deterministic shell                                             */
 /* ------------------------------------------------------------------ */
 
@@ -253,6 +303,8 @@ int main(void)
             markov_learn(i, ids, n);
         }
     }
+
+    yardstick();
 
     printf("A chatbot made of counts. It classifies what you said\n");
     printf("(Bayes), rolls a reply word by word (Markov), and folds\n");

@@ -668,6 +668,23 @@ int main(void)
         printf("  peephole. (Rarely, a training run carves \"glad\" a\n");
         printf("  private niche instead — that's overfitting's tail;\n");
         printf("  45 sentences is a very small planet to learn on.)\n");
+
+        /* the yardstick: same sentence, same ruler, every version */
+        int ty[5] = { S, word_id("i"), word_id("feel"),
+                      word_id("glad"), word_id("today") };
+        double yl = forward_seq(ty, 5);
+        printf("\n  The yardstick, one last time — average surprise per\n");
+        printf("  word on the whole held-out sentence:\n\n");
+        printf("    v1 (chapter 9, counts):    INFINITE\n");
+        printf("    v2 (chapter 10, 2-word):   ~2.0\n");
+        printf("    v3 (this program):         %.2f\n", yl);
+        printf("\n  Honest reading: on a four-word sentence a 2-word\n");
+        printf("  window already sees most of what matters, so v3 only\n");
+        printf("  hovers around v2 here — some runs beat it, some lose\n");
+        printf("  (the seed is the clock). Attention's real payoff is the\n");
+        printf("  LONG dependency — act 2's \"friend\" consulting \"you\"\n");
+        printf("  five words back — and that, no 2-word peephole can\n");
+        printf("  ever do, at any training budget.\n");
     }
 
     printf("\n=== Act 4: talk to it ===\n\n");

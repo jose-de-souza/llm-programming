@@ -413,6 +413,31 @@ int main(void)
     printf("  flowing between similar words — generalization where\n");
     printf("  counting has a zero. This is the upgrade.\n");
 
+    /* the yardstick: same sentence, same ruler, every version */
+    {
+        int yw[4] = { word_id("i"), word_id("feel"),
+                      word_id("glad"), word_id("today") };
+        double surprise = 0;
+        int c1 = S, c2 = S;
+        for (int k = 0; k <= 4; k++) {
+            int target = (k < 4) ? yw[k] : E;
+            forward(c1, c2);
+            surprise += -log(prob[target] + 1e-12);
+            c1 = c2;
+            c2 = target;
+        }
+        printf("\n  The yardstick — average surprise per word on the\n");
+        printf("  whole held-out sentence (chapter 9's bot: INFINITE,\n");
+        printf("  it has zero counts in the chain):\n\n");
+        printf("    v2 loss on \"i feel glad today\": %.2f per word\n",
+               surprise / 5);
+        printf("\n  From infinite to %.2f by learning geometry instead\n",
+               surprise / 5);
+        printf("  of memorizing pairs. Chapter 11's v3 runs the same\n");
+        printf("  ruler — spoiler: on a sentence this short it barely\n");
+        printf("  wins. Its real advantage needs room to show.\n");
+    }
+
     printf("\n=== Act 4: talk to it ===\n\n");
     printf("  Replies now come from the network (seeded with your last\n");
     printf("  two words), and it still learns as you type — your lines\n");
