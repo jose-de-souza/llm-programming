@@ -20,7 +20,9 @@ to read the original paper in order to understand the subject — the
 README teaches it first; the paper is there for *after* you've got it,
 when reading the original becomes a pleasure instead of a wall.
 
-The languages follow the story: early chapters play in Python for
+The languages follow the story: chapter 0 teaches just enough Python
+to read everything that follows (it's numbered 0 because Python
+counts from 0), the early chapters then play in Python for
 instant gratification, chapter 6 teaches C itself, and chapters 7-9
 then do everything in pure C (close to the machine, nothing hidden).
 The AI chapters 10-11 keep their big demos in Python — the field's
@@ -35,6 +37,7 @@ PyTorch — the industry's tool — for the parts only scale can do.
 
 | # | Chapter | The breakthrough | You get to... |
 |---|---------|------------------|----------------|
+| 0 | [The Python language](00-python/) | van Rossum 1991 | learn the book's first language in an afternoon — names as sticky labels, five shapes of data, functions as values — with Python's first-ever published paper |
 | 1 | [Math & formal logic](01-math-logic/) | Boole 1854, Frege 1879, Gödel 1931 | prove theorems by arithmetic on 0 and 1; encode "1+1=2" as a single integer, Gödel-style |
 | 2 | [Theory of computation](02-computation/) | Turing 1936, Shannon 1937 | watch a Turing machine do binary arithmetic with nothing but a rule table |
 | 3 | [Transistors & hardware](03-hardware/) | Shockley/Bardeen/Brattain 1947, Moore 1965 | **solder a 2-transistor LED flasher and a working NOT gate**; build an 8-bit adder out of NAND alone |
@@ -45,12 +48,13 @@ PyTorch — the industry's tool — for the parts only scale can do.
 | 8 | [Networks & the web](08-internet/) | Cerf/Kahn 1974, Berners-Lee 1989, Brin/Page 1998 | serve the web from 90 lines of C and four system calls; run PageRank on a toy web |
 | 9 | [Probability learns](09-statistics-ml/) | Bayes 1763, Rosenblatt 1958, Weizenbaum 1966 | build a spam filter from a 1763 theorem; train a one-neuron perceptron (26 numbers of C) to read X vs O; **talk to a chatbot built from nothing but counts** — it learns your phrasing as you type |
 | 10 | [Neural networks](10-deep-learning/) | Rumelhart/Hinton/Williams 1986, AlexNet 2012 | **train a from-scratch network to read letters** (every line of backprop visible), then **a CNN that recognizes animals in photos**; the chatbot returns with learned word-vectors (pure C) |
-| 11 | [Transformers & LLMs](11-transformers-llms/) | Vaswani 2017, GPT-2/3, InstructGPT 2022 | **train a transformer written in 600 lines of C — it checks its own calculus, then shows you its attention**; then train a real GPT in PyTorch, and **fine-tune an open base model into your own assistant** — weights you trained, answering your way |
+| 11 | [Transformers & LLMs](11-transformers-llms/) | Vaswani 2017, GPT-2/3, InstructGPT 2022 | **train a transformer written in ~700 lines of C — it checks its own calculus, then shows you its attention**; then train a real GPT in PyTorch, and **fine-tune an open base model into your own assistant** — weights you trained, answering your way |
 
 ## Quick start
 
 ```bash
 # no dependencies: pure Python
+python3 00-python/play/names.py
 python3 01-math-logic/play/boolean_algebra.py
 python3 02-computation/play/turing_machine.py
 python3 03-hardware/play/nand_computer.py

@@ -1,0 +1,387 @@
+[Index](../README.md) | Next: [01 Math & Logic](../01-math-logic/README.md)
+
+# Chapter 0 — The Python language: power with the safety on
+
+This chapter is numbered 0 because Python counts from 0 — and because
+it comes before the story begins. Chapters 1 through 5 speak Python
+whenever they want to show you an idea without ceremony; this is where
+you learn to read and speak it yourself, so that nothing later slows
+you down. If you already write Python daily, skim the high-school
+bridge below, run the plays once (at least one surprise is waiting in
+each), and move on.
+
+The language has a founding legend, and it happens to be true. In
+December 1989, Guido van Rossum — a programmer at CWI, the Dutch
+national research institute in Amsterdam — found himself with a quiet
+Christmas break and started a hobby project: a scripting language for
+the distributed operating system his group was building, taking the
+best ideas from ABC, a teaching language he'd helped build at the same
+institute (indentation for structure, powerful built-in data types)
+and fixing what had doomed it (ABC was a closed world; Python would be
+open and extensible). He named it after *Monty Python's Flying
+Circus*, not the snake. The first public release went out in February
+1991, and Python's first appearance in print came that same year — a
+CWI Quarterly paper by van Rossum and Jelke de Boer, included in this
+chapter, whose opening line is as modest as origins get: *"Python is a
+versatile interpreted language developed by the first author."*
+Thirty-five years later, the versatile interpreted language runs the
+AI era: PyTorch, which trains the models of chapters 10 and 11, is
+driven from Python by essentially everyone in the field.
+
+Why does the book need both Python *and* C (chapter 6)? Because they
+sit at opposite ends of the same bargain, and the book's whole method
+is to walk you from one end to the other. **Python hides the machine
+and checks everything**: you think in objects and names, mistakes stop
+the program loudly at the exact line, and you pay for the comfort in
+speed — a plain Python loop runs tens to hundreds of times slower
+than the same loop in C. **C shows you the machine and checks
+nothing**: you think in bytes and addresses, you get the hardware's
+full speed, and mistakes corrupt silently. Python is power with the
+safety on. That is exactly what you want while the *ideas* — logic,
+Turing machines, toy CPUs — are the hard part. When the machine
+itself becomes the subject, chapter 6 takes the safety off.
+
+One more thing to know before you start: the Python interpreter —
+the program that reads your `.py` file and makes it happen — **is
+itself a C program**. Every list you append to is C managing memory
+on your behalf; every loud `TypeError` is a check C was paid to run.
+This book's two languages aren't rivals; they're the same tower seen
+from the top and from the basement, and by chapter 11 you'll have
+visited both floors of the AI era's actual workshop: Python
+orchestrates, C (and its descendant CUDA) executes.
+
+### The high-school bridge
+
+One mental picture carries the whole language: **values are objects
+floating in one big space, and names are sticky labels tied to them
+with string.** `x = 42` does not fill a box named x with 42; it ties
+the label `x` onto the object `42`. `y = x` ties a *second* label
+onto the *same* object — nothing is copied. A list, a function, a
+number: all objects; anything can be labeled, and one object can wear
+any number of labels. Keep asking "which object is this label on,
+and does anything else share it?" and Python has no mysteries left —
+only consequences, which the plays below print live. (Chapter 6 will
+hand you the opposite picture — memory as a street of numbered
+mailboxes — and the contrast between the two is the most instructive
+thing in the whole book's tooling.)
+
+## Python, explained slowly
+
+### A conversation, not a ceremony
+
+Type `python3` in a terminal and you get a prompt — the REPL
+(read-evaluate-print loop). Type an expression; Python answers:
+
+```
+>>> 2 + 3
+5
+>>> "ha" * 3
+'hahaha'
+>>> len("transformer")
+11
+```
+
+No files, no compiling, no main function: the shortest distance
+between a question and its answer of any tool in this book. The REPL
+is where Python is *learned* — every claim in this chapter can be
+checked there in five seconds, and the habit of checking is worth
+more than the chapter. Two helpers live there: `help(len)` explains
+anything, and `dir("abc")` lists everything a string can do. A `.py`
+file is nothing more than the same statements saved for replay:
+`python3 names.py` runs them top to bottom.
+
+### Names are labels, not boxes
+
+Here is the sentence that prevents years of confusion: **assignment
+never copies an object — it ties on another label.** Watch what that
+means when the object can change:
+
+```python
+a = [1, 2, 3]
+b = a            # second label, SAME list
+b.append(4)
+print(a)         # [1, 2, 3, 4]  — "a" changed, though no line mentioned a
+```
+
+A value changed through a different name. In C this is the pointer
+experience, achieved with `&` and `*` and visible in the syntax; in
+Python it is the *default*, invisible, every time two names share one
+mutable object. The cure, when you want an independent copy, is to
+ask for one explicitly: `b = list(a)` (or the slice `a[:]`).
+
+Since one object can wear many labels, Python offers two different
+equality questions. `a == b` asks *do these contain the same
+values?*; `a is b` asks *are these literally the same object?* Two
+separately built `[1, 2, 3]` lists are `==` but not `is`. Behind
+`is` sits `id(obj)` — a number identifying the object (in the
+standard interpreter, in fact, its memory address: chapter 6's
+street, peeking through the floorboards).
+
+The second load-bearing distinction: **mutation vs rebinding.**
+`b.append(4)` *mutates* — changes the object, visibly through every
+label tied to it. `b = b + [4]` *rebinds* — builds a new list and
+moves the label `b` onto it, leaving `a` behind on the old one.
+Nearly every "spooky action at a distance" bug in Python is these
+two confused, and `play/names.py` stages both side by side
+(including the booby trap that `b += [4]` mutates while `b = b + [4]`
+rebinds).
+
+And who cleans up? Nobody — visibly. The interpreter counts the
+labels on every object, and when the count falls to zero the object
+is reclaimed automatically (`names.py` act 5 watches the count move
+with `sys.getrefcount`). Compare chapter 6, where every `malloc` is
+a debt and forgetting a `free` is a leak: Python's garbage collector
+is that entire discipline, done for you, at a price in speed and
+control. Safety on.
+
+### The shapes of data
+
+Five built-in shapes cover this book and most of all Python ever
+written. The first is an old friend behaving strangely: **int**.
+C's `int` will be a fixed row of mailboxes — 32 bits, silent
+overflow past ~2.1 billion. Python's int simply *grows*:
+
+```python
+>>> 2 ** 100
+1267650600228229401496703205376
+```
+
+Exact, to the last of its 31 digits, and `2 ** 1000` (302 digits)
+is just as happy. Chapter 1 leans on this immediately: Gödel
+numbering encodes whole statements as single integers of absurd
+size, and Python doesn't blink.
+
+**str** holds text — and refuses to be edited. `s.upper()` returns
+a *new* string; `s[0] = "H"` raises `TypeError: 'str' object does
+not support item assignment`. Mark the failure mode: a loud, named
+error at the exact line. Chapter 6 shows you the alternative —
+a C string edited out of bounds answers with silence and a changed
+bank balance.
+
+**list** is the workhorse row: `primes.append(11)` grows it forever,
+no size declared; `primes[1:3]` slices a copy; `primes[-1]` counts
+from the end. In chapter 7 you will build this exact object in C —
+`dynamic_array.c` — and discover what `append` really costs:
+malloc, copy, free, by hand.
+
+**dict** is Python's crown jewel: look up by *name* instead of
+position, near-instantly, at any size.
+
+```python
+age = {"ada": 36, "alan": 41}
+age["grace"] = 85
+"alan" in age          # True
+```
+
+The language itself runs on it — every module and object keeps its
+names in one. It will also be the single most useful tool in your
+early chapters (counting words, mapping states to actions), and
+chapter 7 builds the machine itself in C (`hash_table.c`) to show
+why the lookup is fast.
+
+**tuple** is a frozen list, `(3, 4)`, whose party trick is
+unpacking: `x, y = point`, and the no-temporary swap `a, b = b, a`
+(chapter 6 does that job with two pointers and three lines).
+
+Underneath the five shapes, one uniformity: **everything is an
+object.** `type(42)` is `int`, `type(len)` is a function type, and
+`type(type(42))` is `type` — even types are objects. Which sets up
+the most consequential section of the chapter:
+
+### Indentation is the syntax
+
+Where C will use `{ braces }`, Python uses the indentation itself:
+
+```python
+def classify(n):
+    if n % 2 == 0:
+        print(n, "is even")
+    else:
+        print(n, "is odd")
+```
+
+The colon announces a block; the indented lines *are* the block; the
+block ends where the indentation does. This came straight from ABC,
+on an observation that still holds: readers parse programs by their
+layout anyway, so the layout may as well be the truth. The practical
+rules are two: pick one indent (four spaces is the universal
+convention) and never mix tabs with spaces. In exchange, every piece
+of Python you'll ever read — including every play in chapters 1-5 —
+is shaped the same way.
+
+The rest of the control vocabulary reads almost as English, so a
+glance is enough: `for item in items:` walks any collection
+directly (no index ceremony — and when you *do* want numbers,
+`range(5)` yields 0..4, counting from 0 like the chapter);
+`while cond:` repeats; `def name(args):` makes a function;
+`return` hands back a value.
+
+### Functions are values
+
+A `def` does two things: builds a function object and ties a label
+to it. Everything from the names-are-labels section therefore
+applies to *code*:
+
+```python
+def add(a, b): return a + b
+
+plus = add          # second label on the same function
+plus(7, 5)          # 12
+
+ops = {"+": add, "-": sub, "*": mul}
+ops["+"](7, 5)      # 12 — code chosen by data, at runtime
+```
+
+That dict of functions is a **dispatch table** — one call site,
+many behaviours, selected by a key. Chapter 4's toy CPU picks
+opcodes this way; chapter 6 builds the same table from raw function
+addresses (`int (*op)(int, int)` — Python's `plus = add` with the
+safety off). And handing a function *to* a function is the
+**callback**: `sorted(words, key=len)` hands `sorted` your notion
+of what matters, exactly as chapter 6 hands `qsort` a comparator.
+(`lambda w: w[-1]` is just a def too small to deserve a name.)
+
+Function arguments follow the label rule too, and it settles a
+question that confuses every newcomer in every language: *will the
+function change my variable?* Python copies neither the object
+(C's photocopy rule) nor an address you can see — it ties the
+parameter name, as a new label, onto the argument object. So:
+**mutation inside the function is visible outside; rebinding never
+is.** `grow(lst)` doing `lst.append(4)` changes your list;
+`replace(lst)` doing `lst = [9]` just moves a local label.
+`play/functions.py` runs both, then springs the one genuine trap in
+the chapter: a default value like `def register(name, roster=[])`
+is built *once*, at `def` time, and shared by every call that omits
+it — the roster remembers. The idiom that fixes it (`roster=None`,
+make the fresh list inside) is in the same act.
+
+### The deal, stated honestly
+
+Python's side of the bargain, collected: every operation checked at
+runtime, every failure a loud named exception with a line number
+(read tracebacks bottom-up — the last line names the error, the
+lines above it name the path there), memory reclaimed automatically,
+and data structures of professional quality built into the syntax.
+
+The price, in the same honesty: **speed**. Every `+` must first ask
+"what types are these?", every name must be looked up, every object
+carries bookkeeping. A plain Python loop typically runs tens to
+hundreds of times slower than its C twin. Why doesn't the AI
+industry care? Because of the two-language pattern this book walks
+you into: the *orchestration* — load data, build the model
+description, run the training loop — is a few thousand slow,
+readable Python decisions, while the *arithmetic* — billions of
+multiplications per second — happens inside compiled C/CUDA that
+Python merely points at. PyTorch in chapter 11 is precisely this:
+Python as the cockpit, C as the engine. When a chapter of this book
+needs the ideas fast, it uses Python; when it needs you to *see the
+machine*, it uses C; when it needs both, Python holds the wheel and
+C does the driving.
+
+### A pocket phrasebook of Python
+
+1. Names are labels; assignment ties one on and never copies.
+2. `==` compares values; `is` asks "same object?" — use `is` only
+   for that question (and `is None`).
+3. Mutation shows through every label on the object; rebinding
+   moves one label and leaves the rest behind.
+4. Want an independent copy? Say so: `list(a)` or `a[:]`.
+5. Never use a mutable default argument; use `None` and build
+   inside.
+6. Four spaces, no tabs; the layout is the program.
+7. Read tracebacks bottom-up; the last line is the headline.
+8. The REPL is free: when unsure, open `python3` and *ask*.
+
+## Play — three guided tours
+
+```bash
+cd play
+python3 names.py
+python3 shapes.py
+python3 functions.py
+```
+
+Each is a sequence of printed "acts" staging the prose above live:
+
+- **names.py** — labels tied and shared; the aliased list that
+  changes under two names; `==` vs `is` with `id()` printed;
+  mutation vs rebinding side by side (including the `+=` booby
+  trap); and the interpreter's label-count moving as `b = a` and
+  `del b` run.
+- **shapes.py** — `2**100` exact; the string that refuses editing
+  (a `TypeError` caught in the act); the list growing and slicing;
+  the dict as a lookup machine; tuple unpacking and the
+  no-temporary swap; and `type(type(42))` closing the "everything
+  is an object" case.
+- **functions.py** — a function labeled and re-labeled; the
+  dispatch table running three behaviours through one call site;
+  mutation-vs-rebinding applied to arguments; the mutable-default
+  trap sprung and then fixed; and `sorted(..., key=...)` — your
+  first callback.
+
+Things to try:
+
+- Predict, then check: how many digits has `2 ** 1000`?
+  (`len(str(2 ** 1000))` — the chapter claims 302.)
+- In `names.py` act 3, change `int("1000")` to `int("7")` — suddenly
+  `n is m` is `True`! The interpreter pre-builds the small integers
+  (−5..256) once and reuses them, so tiny equal ints really are the
+  same object. A peek behind the curtain, and the reason `is` on
+  numbers is a bug, not a question.
+- Type `0.1 + 0.2` at the REPL. The answer
+  (`0.30000000000000004`) is your first meeting with floats —
+  binary fractions that can't quite say 1/10, the number format
+  every neural network in chapters 10-11 computes in. Corollary:
+  `0.1 + 0.2 == 0.3` is `False`; compare floats with a tolerance,
+  never `==`.
+- A tuple is frozen — but try `t = (1, [2, 3])` then
+  `t[1].append(4)`. It works! The tuple froze its *labels*, not the
+  objects they're tied to. Explain it with the bridge picture and
+  you've understood the chapter.
+- Fix act 2 of `names.py`: change `b = a` to `b = list(a)` and
+  re-run — the spooky action disappears.
+- Run `python3 -i names.py` — the `-i` drops you into the REPL
+  *after* the script, with every object still alive to poke at.
+- Paste any play into [pythontutor.com](https://pythontutor.com) and
+  step through it: it literally draws the labels-and-objects
+  picture, arrow by arrow.
+
+## The groundbreaking works
+
+- **van Rossum & de Boer, "Interactively Testing Remote Servers
+  Using the Python Programming Language" (1991)** —
+  [van-rossum/van-rossum-de-boer-1991-python-debut.pdf](van-rossum/van-rossum-de-boer-1991-python-debut.pdf).
+  Python's first appearance in the literature (*CWI Quarterly*,
+  December 1991): the language presented as a handy tool for testing
+  Amoeba, the distributed OS it was built to script. Read section 2,
+  "An Overview of Python" — lists, dicts, indentation-as-grouping,
+  all already there, recognisably the Python on your machine — and
+  don't miss footnote 2, settling the name question at the source:
+  *"Named after the funny TV show, not the nasty reptile."*
+- **van Rossum, "Python Tutorial" (CWI Report CS-R9526, 1995)** —
+  [van-rossum/van-rossum-1995-python-tutorial.pdf](van-rossum/van-rossum-1995-python-tutorial.pdf).
+  The creator teaching his own language, four years in — the
+  document that grew into the official tutorial every Python
+  programmer since has started from. This chapter is, knowingly, a
+  descendant.
+
+## Going deeper
+
+- 🌐 [The official Python tutorial](https://docs.python.org/3/tutorial/) —
+  the direct descendant of the 1995 report above; still the best
+  single next read.
+- 🌐 Al Sweigart, [*Automate the Boring Stuff with Python*](https://automatetheboringstuff.com/) —
+  free online; the gentlest practical course, aimed at making the
+  computer do your chores.
+- 🌐 Allen Downey, [*Think Python*](https://greenteapress.com/wp/think-python-3rd-edition/) —
+  free online; the computer-science-minded introduction, closest in
+  spirit to this book.
+- 🎬 [Harvard CS50P](https://cs50.harvard.edu/python/) — Python with
+  CS50's showmanship, a full course of it.
+- 🌐 [pythontutor.com](https://pythontutor.com) — paste code, watch
+  the labels-and-objects diagram execute step by step; the
+  high-school bridge, animated.
+
+**Next:** [Chapter 1 — Math becomes mechanical](../01-math-logic/),
+where Boole turns logic into arithmetic — in Python you can now
+read, with integers Gödel couldn't have printed.

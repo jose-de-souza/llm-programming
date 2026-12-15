@@ -9,6 +9,12 @@ dl() { # dl <destination> <url>
   if curl -sSL --max-time 180 -o "$1" "$2"; then echo "OK   $1"; else echo "FAIL $1"; fi
 }
 
+# 0 — python
+dl 00-python/van-rossum/van-rossum-de-boer-1991-python-debut.pdf \
+   "https://ir.cwi.nl/pub/18204/18204A.pdf"
+dl 00-python/van-rossum/van-rossum-1995-python-tutorial.pdf \
+   "https://ir.cwi.nl/pub/5007/05007D.pdf"
+
 # 1 — math & logic
 dl 01-math-logic/boole/boole-1854-laws-of-thought.pdf \
    "https://archive.org/download/aninvestigation00boolgoog/aninvestigation00boolgoog.pdf"

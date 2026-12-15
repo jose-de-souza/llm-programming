@@ -1,4 +1,4 @@
-[Index](../README.md) | Next: [02 Theory of Computation](../02-computation/README.md)
+[Index](../README.md) | Previous: [00 The Python Language](../00-python/README.md) | Next: [02 Theory of Computation](../02-computation/README.md)
 
 # Chapter 1 — Math becomes mechanical
 
