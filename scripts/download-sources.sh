@@ -58,6 +58,8 @@ dl 09-statistics-ml/bayes/bayes-1763-essay-doctrine-of-chances.pdf \
    "https://www.york.ac.uk/depts/maths/histstat/essay.pdf"
 dl 09-statistics-ml/rosenblatt/rosenblatt-1958-the-perceptron.pdf \
    "https://www.ling.upenn.edu/courses/cogs501/Rosenblatt1958.pdf"
+dl 09-statistics-ml/weizenbaum/weizenbaum-1966-eliza.pdf \
+   "https://cse.buffalo.edu/~rapaport/572/S02/weizenbaum.eliza.1966.pdf"
 dl 09-statistics-ml/james-witten-hastie-tibshirani/james-et-al-introduction-to-statistical-learning-islr.pdf \
    "https://www.statlearning.com/s/ISLR-Seventh-Printing.pdf"
 # Elements of Statistical Learning: free from the authors, behind a

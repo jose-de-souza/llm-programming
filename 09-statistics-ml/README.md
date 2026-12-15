@@ -86,6 +86,31 @@ next month's mail changes the behavior without changing a line. The
 rules were **learned**. Everything before this chapter was humans
 stating rules; everything after it is this.
 
+### Turning the world into numbers
+
+One step was quietly skipped, and it's half of all practical machine
+learning: before anything can be counted or weighted, **the world has
+to become numbers**. The spam filter never sees "a message" — it sees
+which vocabulary words occur in it. The perceptron below never sees
+"a letter" — it sees 25 numbers, one per pixel, each 0 or 1. These
+chosen numbers are called **features**, and choosing them is a human
+act with consequences: count *words* and the filter can't tell "free
+beer" from "beer free"; feed *pixels* and the perceptron doesn't know
+that two neighbouring pixels are neighbours. Whatever the features
+throw away, no amount of learning can recover. (A whole era of AI —
+roughly the 1990s and 2000s — was experts hand-crafting ever-cleverer
+features; one of deep learning's revolutions, in chapter 10, is making
+the machine *learn its own features* from raw input.)
+
+And notice what training actually produces. Not rules, not code — **a
+block of numbers**. The spam filter's entire knowledge is an array of
+words with two integer counts each; the perceptron's is 26 doubles.
+The program is a dozen generic lines that read that block; swap the
+block, swap the behavior. Keep this picture: when chapter 11 says a
+language model "has 175 billion parameters," it means exactly this —
+a block of 175 billion learned numbers, read by a comparatively tiny
+generic program.
+
 ### The perceptron: learning by being wrong
 
 Bayes learns by counting. Rosenblatt's perceptron (1958) learns by
@@ -129,18 +154,73 @@ That's Minsky & Papert's 1969 observation; it froze funding for a
 decade, and its cure — stack the neurons in layers, train with
 calculus — is chapter 10.
 
-### Markov's hint, for later
+### The exam must have new questions
 
-One more 1913 thread to carry forward. Markov counted letter pairs in
-Pushkin's *Eugene Onegin* and showed that language is statistically
-regular: after a consonant, a vowel is far more likely, and a model that
-knows only "the current letter" predicts the next one far better than
-chance. Chain such predictions and you can *generate* plausible text —
-Shannon plays exactly this game in his 1948 paper (chapter 4), watching
+Here is the deepest cultural break in the whole paradigm, and it hides
+in one detail of Play 2 that's easy to read past: the perceptron is
+trained on noisy images, and then tested on **freshly generated noisy
+images it has never seen**. Why insist on that? Because a trained
+program faces a danger no written program has: **memorizing instead of
+learning**. A student who memorizes last year's exam answers scores
+perfectly on last year's exam and knows nothing; you find out only by
+asking *new* questions. Same here: score a model on its own training
+data and you measure its memory; score it on held-out data and you
+measure what it actually learned — its **generalization**. The failure
+mode even has a name you'll meet everywhere, **overfitting**: a model
+with enough capacity to memorize every training example, fitting the
+noise instead of the pattern, brilliant in rehearsal and useless on
+opening night. Every serious ML result you will ever read is quoted on
+held-out data, and now you know why.
+
+And notice what happened to the word "correct." Chapter 7 would call
+one wrong answer in 200 a bug to be fixed; Play 2 scores 196/200 on
+unseen noisy images and we call it a *success*. That redefinition —
+from **correctness** (provable, binary, chapter 2's world) to
+**accuracy** (statistical, measured on new questions) — is the real
+price of the paradigm. You give up certainty; you buy behavior nobody
+knows how to write by hand. Whether that trade is acceptable depends
+on the job — fine for ranking spam, graver for driving cars — and
+learning to *measure* the trade honestly is most of practical ML.
+
+### Markov: the counting machine that talks
+
+Everything above *classifies* — spam or ham, X or O. The chapter's
+last idea *generates*, and it starts, improbably, in 1913 with Andrei
+Markov counting letter pairs in Pushkin's *Eugene Onegin* by hand.
+His finding: language is statistically regular — after a consonant, a
+vowel is far more likely than another consonant — so the "next
+letter" is predictable from the current one, far better than chance.
+
+Turn that observation into a machine with the only two moves this
+chapter owns:
+
+- **Training is counting.** Read text; build one table:
+  `bigram[a][b]` = how many times word `b` followed word `a`. That
+  table is the entire model.
+- **Generation is rolling a weighted die.** Start a sentence, look up
+  the current word's row, and pick the next word *at random, in
+  proportion to the counts* — if "rabbit" followed "the" twice and
+  "book" twice, each gets rolled at 2-in-N odds. Append, move, roll
+  again; stop when the die lands on "end of sentence."
+
+Two things about that die deserve a pause. First, **sampling, not
+choosing the maximum**: always picking the most frequent follower
+produces the same sentence forever; rolling in proportion to the
+counts produces fresh, plausible variety — and this exact knob (how
+boldly to roll) survives all the way to chapter 11, where it's called
+*temperature*. Second, and bigger: **the program's output is now
+random on purpose.** Run it twice, get different sentences, and
+neither is a bug. Determinism — the property this book spent eight
+chapters building — was just traded away deliberately, which is why
+the same prompt gives a modern chatbot different answers on different
+days.
+
+Shannon played this exact game in his 1948 paper (chapter 4), watching
 longer contexts produce eerier English. A model that predicts the next
-symbol from context: hold that thought for chapter 11, where the context
-grows to thousands of words and the counting is replaced by chapter 10's
-networks.
+word from context: that *is* chapter 11's job description — the
+context will grow from one word to thousands, and the counting table
+will be replaced by chapter 10's networks, but the game never changes.
+`play/markov_babble.c` builds the 1913 version in 150 lines of C.
 
 ## Play 1 — a 1763 theorem filters spam
 
@@ -170,7 +250,10 @@ X-detector; it condensed out of examples. And C makes the model's
 true size undisguisable: the entire "brain" is `double weights[25];
 double bias;` — 26 numbers, printed at the end as the 5×5 template
 grid they secretly are. (That stays true when 26 becomes 175 billion
-in chapter 11.) Things to try:
+in chapter 11.) And note the exam protocol: the final 196/200 score
+is measured on **freshly generated noisy images the training never
+contained** — new questions, per the generalization section above.
+Things to try:
 
 - Add a third letter. One neuron can't do three classes — you'll need
   one neuron per letter voting (do it! ~20 lines of C).
@@ -178,6 +261,97 @@ in chapter 11.) Things to try:
   Minsky & Papert, reproduced on your laptop.
 - Raise the noise from 2 flips to 6 and find the neuron's breaking
   point.
+
+## Play 3 — 1913: a counting machine babbles
+
+```bash
+gcc -Wall -O2 -o markov_babble markov_babble.c && ./markov_babble
+```
+
+A word-level Markov chain trained on the opening of *Alice in
+Wonderland* (1865, public domain). It first shows you the model —
+literally prints the table rows for "the" and "down" — then rolls
+five sentences. Expect output like *"alice was beginning to an end"*:
+**locally plausible, globally drunk**, because every adjacent pair
+came from real text but the model remembers exactly one word back.
+Run it twice and the sentences differ — your first program whose
+randomness is a feature. Things to try: paste in more sentences (more
+data visibly helps — then visibly stops helping); change the chain to
+remember *two* words back and watch fluency jump while the output
+turns into direct quotation — the memorization trap from the
+generalization section, live.
+
+## Play 4 — the chatbot: this whole chapter, talking
+
+```bash
+gcc -Wall -O2 -o chatbot chatbot.c -lm && ./chatbot
+```
+
+A chatbot in ~250 lines of pure C, no libraries, built from nothing
+but this chapter: **naive Bayes** (Play 1's algorithm, unchanged)
+reads your line and decides what *kind* of thing you said — greeting,
+feelings, question, farewell — and prints its confidence; a **Markov
+chain per kind** (Play 3's algorithm, four times) rolls the reply
+word by word; and — the best part — **it learns while you talk**:
+every line you type is folded back into the counts, so keep chatting
+and the bot's phrasing audibly drifts toward yours. Training and
+inference in the same loop, which is more than most "real" systems
+do. The architecture deserves a long look, because it is the
+architecture of every AI product you have used: *a deterministic
+shell* (the REPL — chapters 1 through 8) *around learned behavior*
+(the counts — this chapter onward). Also look at what isn't there:
+the training sentences at the top of the file are most of the
+program. Edit them — give it a new intent, new phrases — and you've
+changed the bot without touching an algorithm.
+
+A 1966 footnote it deserves: the first famous chatbot, Joseph
+Weizenbaum's **ELIZA**, was the *old* paradigm in a chatbot costume —
+hand-written pattern rules ("if the line contains 'mother', say
+'Tell me about your family'"). No counts, no learning, pure chapter-5
+determinism — yet people poured their hearts out to it, to
+Weizenbaum's lasting horror (he spent the rest of his career warning
+about the *ELIZA effect*: our reflex to read understanding into
+anything that talks). Keep that in mind at chapter 11; the paper is
+below, and its transcripts are still eerie.
+
+### What would make the chatbot smarter?
+
+Talk to it for two minutes and its failures sort themselves into a
+list — and the list is the rest of this book. This bot will return,
+upgraded, in each remaining chapter; here is the roadmap, failure by
+failure:
+
+1. **It forgets everything after one word.** The reply "alice was
+   beginning to an end" is grammatical pair-by-pair and senseless as
+   a whole. Brute-force fix: remember 2, 3, 4 words back. Try it —
+   the table explodes (every context you'll ever meet becomes rarer,
+   most have been seen zero times, and the model falls silent or
+   quotes verbatim). **Counting cannot reach long context. Attention
+   can — chapter 11.**
+2. **It doesn't know that words resemble each other.** Teach it
+   "i feel happy" and it has learned *nothing* about "i feel glad" —
+   "happy" and "glad" are just different rows in a table. Fix: stop
+   treating words as table rows and represent each word as a *learned
+   vector of numbers* (an **embedding**), where similar words land
+   near each other, so evidence about one flows to its neighbours.
+   That takes a trainable network — **chapter 10.**
+3. **More data?** Helps — genuinely, try it, both plays improve —
+   but for a counting model the help flattens fast, because language
+   has effectively infinite *combinations* and counting only knows
+   the exact combinations it saw. The honest answer to "more data or
+   smarter techniques?" is: **it alternates.** Each breakthrough
+   architecture unlocks the ability to *benefit* from vastly more
+   data, then data and size do the heavy lifting until the next wall
+   (that's chapter 11's scaling laws — and the reason the technique
+   and the dataset always share the headline).
+4. **It has no goal.** It predicts plausible words; it doesn't try to
+   be *helpful*, *honest*, or even consistent. Turning a predictor
+   into an assistant is training of a different kind — feedback on
+   whole answers, not next words: **RLHF, chapter 11's last act.**
+
+Hold on to the shape of this list: *memory, meaning, scale, intent*.
+Those four words are, in order, attention, embeddings, scaling laws,
+and RLHF — the rest of the book, derived from a toy's failures.
 
 ## The groundbreaking works
 
@@ -189,6 +363,12 @@ in chapter 11.) Things to try:
 - **Rosenblatt, "The Perceptron: A Probabilistic Model for Information
   Storage and Organization in the Brain" (1958)** —
   [rosenblatt/rosenblatt-1958-the-perceptron.pdf](rosenblatt/rosenblatt-1958-the-perceptron.pdf).
+- **Weizenbaum, "ELIZA — A Computer Program For the Study of Natural
+  Language Communication Between Man And Machine" (1966)** —
+  [weizenbaum/weizenbaum-1966-eliza.pdf](weizenbaum/weizenbaum-1966-eliza.pdf).
+  The first famous chatbot — rules, not learning (the perfect foil for
+  Play 4) — including the transcripts that convinced Weizenbaum the
+  danger wasn't the machine but how readily we believe it.
 - **James, Witten, Hastie & Tibshirani, *An Introduction to Statistical
   Learning*** —
   [local PDF](james-witten-hastie-tibshirani/james-et-al-introduction-to-statistical-learning-islr.pdf)
@@ -211,5 +391,7 @@ in chapter 11.) Things to try:
   obstacle.
 
 **Next:** [Chapter 10 — Neural networks](../10-deep-learning/), where
-layers and backpropagation fix the perceptron's blindness, and your
-laptop learns to read letters and recognize animals.
+layers and backpropagation fix the perceptron's blindness, words
+become vectors that know their neighbours, and your laptop learns to
+read letters and recognize animals. (The chatbot will be back for its
+first upgrade.)

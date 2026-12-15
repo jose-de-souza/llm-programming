@@ -38,7 +38,7 @@ language.
 | 6 | [The C language](06-c-language/) | Ritchie 1972, Kernighan & Ritchie 1978 | **watch a buffer overflow silently rewrite a bank balance** — then make it impossible; pointers, the stack and the heap, printed live from your own machine |
 | 7 | [Algorithms: the cost of computation](07-algorithms/) | Dijkstra 1959, Hoare 1961, Cooley/Tukey 1965, Knuth 1968 | **everything in pure C**: data structures from `malloc` up, big-O races, GPS shortest paths, **a web crawler on raw sockets**, self-healing packet routing, and **an FFT image morph** |
 | 8 | [Networks & the web](08-internet/) | Cerf/Kahn 1974, Berners-Lee 1989, Brin/Page 1998 | serve the web from 90 lines of C and four system calls; run PageRank on a toy web |
-| 9 | [Probability learns](09-statistics-ml/) | Bayes 1763, Rosenblatt 1958 | build a spam filter from a 1763 theorem; train a one-neuron perceptron (26 numbers of C) to read X vs O |
+| 9 | [Probability learns](09-statistics-ml/) | Bayes 1763, Rosenblatt 1958, Weizenbaum 1966 | build a spam filter from a 1763 theorem; train a one-neuron perceptron (26 numbers of C) to read X vs O; **talk to a chatbot built from nothing but counts** — it learns your phrasing as you type |
 | 10 | [Neural networks](10-deep-learning/) | Rumelhart/Hinton/Williams 1986, AlexNet 2012 | **train a from-scratch network to read letters** (every line of backprop visible), then **a CNN that recognizes animals in photos** |
 | 11 | [Transformers & LLMs](11-transformers-llms/) | Vaswani 2017, GPT-2/3, InstructGPT 2022 | **train a real GPT on your laptop and chat with it** |
 
@@ -57,7 +57,7 @@ xxd -r -p hello.hex > hello && chmod +x hello && ./hello
 cd ../..
 
 # chapters 6-9 are pure C: pointers, data structures, a crawler on raw
-# sockets, a web server, an FFT image morph, a perceptron
+# sockets, a web server, an FFT image morph, a perceptron, a chatbot
 cd 06-c-language/play
 gcc -Wall -O2 -o bounds bounds.c && ./bounds
 cd ../../07-algorithms/play
@@ -65,6 +65,7 @@ gcc -Wall -O2 -o crawler crawler.c && ./crawler
 gcc -Wall -O2 -o fft_morph fft_morph.c -lm && ./fft_morph
 cd ../../09-statistics-ml/play
 gcc -Wall -O2 -o perceptron perceptron.c && ./perceptron
+gcc -Wall -O2 -o chatbot chatbot.c -lm && ./chatbot
 cd ../..
 
 # the neural chapters (numpy, then pytorch)
