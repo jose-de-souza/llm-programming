@@ -26,6 +26,20 @@ named Claude Shannon showed that Boole's algebra (chapter 1) could be
 implemented in relay circuits — the blueprint for building any of this
 out of switches, which is chapter 3.
 
+### The high-school bridge
+
+The only prerequisite is a number trick you already half-know. In
+school notation, 234 means 2·100 + 3·10 + 4·1 — each position worth
+ten times the last. **Binary** is the same idea with 2 instead of 10:
+positions are worth 1, 2, 4, 8, … and the only digits are 0 and 1.
+So `1011` means 1·8 + 0·4 + 1·2 + 1·1 = **11**. That's the whole
+secret: binary is place value with the smallest possible digit set —
+which is exactly what you want when (chapter 3) each digit will be
+stored by a switch that only knows on and off. Adding 1 works like
+school addition too: the rightmost digit goes up, and when a digit
+overflows (1+1 = 10) you write 0 and *carry* — the carry being the
+star of the machine below.
+
 ## The Turing machine, explained
 
 ### Why define "mechanical" at all?
@@ -87,6 +101,23 @@ no arithmetic unit anywhere: *the machine does not know what numbers
 are*. There are only marks, and rules for marks. Meaning is in the eye
 of the reader; the mechanism is blind. That is what "mechanical" means,
 and every computer since is this plus engineering.
+
+And "every computer" is not a figure of speech — here is the entire
+machine from this chapter's code, the part that does all the work:
+
+```python
+while state != halt_state:
+    symbol = tape.get(head, "_")                 # read the square
+    write, move, state = rules[(state, symbol)]  # look up the rule
+    tape[head] = write                           # write
+    head += {"L": -1, "R": +1}[move]             # move one square
+```
+
+Read it slowly: read, look up, write, move, repeat. Four lines, and
+the *only* thing that varies between an adder, a parity checker and
+(in principle) a web browser is the `rules` table handed in. Keep
+those four lines in mind in chapter 4 — the fetch-decode-execute
+cycle of a real CPU is this loop wearing work clothes.
 
 Two instincts to recalibrate:
 
@@ -172,13 +203,37 @@ python3 play/turing_machine.py          # watch it compute 11 + 1 = 12 in binary
 python3 play/turing_machine.py 111111   # bring your own number
 ```
 
-The entire "CPU" is the three-line rule table `INCREMENT`. Things to try:
+The script now runs three acts:
 
-- Write `DECREMENT` (borrow instead of carry).
-- Write a machine that tests whether its input has an even number of 1s.
-- Hard mode: binary **addition** of two numbers separated by a `+` symbol
-  on the tape. You will feel *why* the definition captures all computation
-  — and why nobody programs this way (chapter 5 exists for a reason).
+- **Act 1** — `INCREMENT` computing 11 + 1 = 12, every step and head
+  position printed (the trace from the prose, live).
+- **Act 2** — a *different* rule table, `PARITY` (stamps `E` or `O`
+  on the tape for an even/odd count of 1s), pushed through the
+  **unchanged** `run()`. One mechanism, two machines: that's the
+  universal-machine idea, and the moment software separates from
+  hardware.
+- **Act 3** — the `LOOPER` table, which provably never halts, run
+  with a 1000-step budget. The budget gives up; it does not *decide*.
+  The gap between "gave up" and "knows" is the halting problem, made
+  tactile.
+
+Things to try:
+
+- Predict before running: how many steps does `INCREMENT` take on
+  `111111`? (Count the carries: six 1s flip, then one final write —
+  the chapter claims 7.) Check with
+  `python3 play/turing_machine.py 111111`.
+- Write `DECREMENT` (borrow instead of carry). Mirror image of
+  `INCREMENT` — three rules.
+- Write a machine that tests whether the input *ends in 0* (i.e. is
+  even). One state suffices — compare that with `PARITY`'s two, and
+  you've discovered that states are the machine's only memory.
+- Change `LOOPER`'s budget to a million. Feel how the answer doesn't
+  improve, only the wait — that's undecidability from the inside.
+- Hard mode: binary **addition** of two numbers separated by a `+`
+  symbol on the tape. You will feel *why* the definition captures all
+  computation — and why nobody programs this way (chapter 5 exists
+  for a reason).
 
 ## The groundbreaking works
 

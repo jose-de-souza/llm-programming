@@ -50,8 +50,16 @@ def add8(x, y):
     return out
 
 
+def cost(f, *args):
+    """Run f once and report how many NANDs it burned."""
+    global CALLS
+    CALLS = 0
+    f(*args)
+    return CALLS
+
+
 if __name__ == "__main__":
-    print("gate truth tables, all derived from nand():")
+    print("=== Act 1: gate truth tables, all derived from nand() ===\n")
     for name, f in [("NOT", None), ("AND", AND), ("OR", OR), ("XOR", XOR)]:
         if name == "NOT":
             print(f"  NOT: 0->{NOT(0)} 1->{NOT(1)}")
@@ -59,9 +67,35 @@ if __name__ == "__main__":
             row = " ".join(f"{a}{b}->{f(a,b)}" for a in (0, 1) for b in (0, 1))
             print(f"  {name}: {row}")
 
+    print("\n=== Act 2: the price list — every gate has a NAND cost ===\n")
+    print(f"  NOT        : {cost(NOT, 1):3} NAND")
+    print(f"  AND        : {cost(AND, 1, 1):3} NANDs")
+    print(f"  OR         : {cost(OR, 1, 1):3} NANDs")
+    print(f"  XOR        : {cost(XOR, 1, 0):3} NANDs")
+    print(f"  half adder : {cost(half_adder, 1, 1):3} NANDs  (XOR + AND)")
+    print(f"  full adder : {cost(full_adder, 1, 1, 1):3} NANDs  (2 half adders + OR)")
+    print(f"  add8       : {cost(add8, 99, 58):3} NANDs  (8 full adders)")
+    print("\n  Multiply any line by 2 for transistors. Logic isn't free —")
+    print("  it has a price list, and chip design is shopping wisely.")
+
+    print("\n=== Act 3: 8-bit addition, gates counted ===\n")
     a, b = 99, 58
     CALLS = 0
     result = add8(a, b)
-    print(f"\n{a} + {b} = {result}  computed with {CALLS} NAND gates")
-    print(f"≈ {CALLS * 2} transistors. Your CPU has tens of billions.")
+    print(f"  {a} + {b} = {result}  computed with {CALLS} NAND gates")
+    print(f"  = {CALLS * 2} transistors. Your CPU has tens of billions.")
+
+    print("\n=== Act 4: 255 + 1 — watch the carry fall off the end ===\n")
+    CALLS = 0
+    result = add8(255, 1)
+    print(f"  255 + 1 = {result}   (!!)")
+    print()
+    print("  255 is 11111111 — all eight bits full. Adding 1 sets off the")
+    print("  longest possible carry chain: every column says '1+1 = 0,")
+    print("  carry 1' and passes the hot potato left... and the ninth bit")
+    print("  doesn't exist. The carry falls off the edge of the machine and")
+    print("  the sum wraps to 0. This is OVERFLOW — not a bug in the code,")
+    print("  a fact of fixed-width hardware. Chapter 6 meets it again as")
+    print("  C's int wrapping at ~2.1 billion, and chapter 0's Python only")
+    print("  escapes it by paying C to glue rows of these together.")
     print("\nNow build it physically: see the soldering project in ../README.md")

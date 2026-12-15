@@ -35,8 +35,10 @@ def godel_number(formula: str) -> int:
     return g
 
 
-def decode(g: int) -> str:
-    """Decode by factoring — possible ONLY because factorization is unique."""
+def exponents(g: int):
+    """Read the exponent of each prime back out of g — pure arithmetic:
+    nothing here but divide-and-check, the kind of thing arithmetic can
+    itself express."""
     out = []
     for p in primes():
         if g == 1:
@@ -45,18 +47,63 @@ def decode(g: int) -> str:
         while g % p == 0:
             g //= p
             e += 1
-        out.append(INVERSE[e])
-    return "".join(out)
+        out.append(e)
+    return out
+
+
+def decode(g: int) -> str:
+    """Decode by factoring — possible ONLY because factorization is unique."""
+    return "".join(INVERSE[e] for e in exponents(g))
+
+
+def is_equation(g: int) -> bool:
+    """A property of a FORMULA, computed on its NUMBER: does it contain '='?
+
+    Note what this function touches: g, division, remainders. It never
+    sees a string. 'The formula encoded by g is an equation' has become
+    a statement of arithmetic — which is the whole trick.
+    """
+    return SYMBOLS["="] in exponents(g)
 
 
 if __name__ == "__main__":
+    print("=== Act 1: the encoding, by hand, on a tiny formula ===\n")
+    print("Symbol codes:", ", ".join(f"'{s}'={c}" for s, c in SYMBOLS.items()))
+    print()
+    print("Encode 'S0' (the numeral 1): put each symbol's code in the")
+    print("exponent of the next prime:")
+    print()
+    print("  g('S0') = 2^code(S) * 3^code(0) = 2^2 * 3^1 =", 2**2 * 3**1)
+    print()
+    print("And 12 decodes only one way: 12 = 2*2*3, so the exponents are")
+    print("(2, 1), which spell S,0. Unique factorization (school fact) is")
+    print("what makes the phone number dialable in both directions.")
+
+    print("\n=== Act 2: a whole statement becomes one integer ===\n")
     # "S0 + S0 = SS0" is formal arithmetic for 1 + 1 = 2 (S means successor).
     formula = "S0+S0=SS0"
     g = godel_number(formula)
+    exps = exponents(g)
+    plist = []
+    gen = primes()
+    for _ in exps:
+        plist.append(next(gen))
+    factored = " * ".join(f"{p}^{e}" for p, e in zip(plist, exps))
     print(f"formula        : {formula}   (this is '1+1=2')")
+    print(f"as a product   : {factored}")
     print(f"Gödel number   : {g}")
     print(f"decoded back   : {decode(g)}")
+
+    print("\n=== Act 3: arithmetic asks questions ABOUT formulas ===\n")
+    examples = ["S0+S0=SS0", "SS0*S0", "x=S0"]
+    for f in examples:
+        gf = godel_number(f)
+        print(f"  is_equation(g('{f}'))"
+              f"{' ' * (12 - len(f))}= {is_equation(gf)}    (g = {gf})")
     print()
-    print("The statement '1+1=2' IS now the number above. Arithmetic can")
-    print("now make statements about statements. Gödel built one that says")
+    print("is_equation never saw a string — only divisions and remainders")
+    print("on g. 'This formula is an equation' is now a FACT OF ARITHMETIC.")
+    print("Gödel pushed the same move all the way up: 'this formula has a")
+    print("proof' is also just arithmetic on numbers — monstrous arithmetic,")
+    print("but arithmetic. Then he built a formula that, decoded, says")
     print("'this statement has no proof' — true, but unprovable.")

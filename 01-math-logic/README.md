@@ -122,7 +122,12 @@ plausible. There are two variables, each 0 or 1, so there are exactly
 | 1 | 1 | 1 | **0** | | 0 | 0 | **0** |
 
 The two bold columns are identical, so the two expressions are equal —
-**proved**, with no cleverness, no insight, no flash of genius. Any
+**proved**, with no cleverness, no insight, no flash of genius. Keep
+the picture that comes with this: each row of a truth table is one
+*possible world*, and with n propositions there are exactly 2ⁿ of
+them. A theorem is a sentence that holds in every world; a false law
+is convicted by naming the one world where it fails — which is
+exactly what the play's prover prints when you lie to it. Any
 proposed law with *n* variables can be settled the same way by checking
 2ⁿ rows. Contrast school geometry, where a proof had to be *found*;
 here a proof can be *ground out*. This is the first mathematics in
@@ -203,9 +208,31 @@ Gödel (1931) shattered the larger hope behind that question, with a
 trick you can run yourself in this chapter's second script: assign
 every symbol a number, then encode a whole formula as a single
 (enormous) integer, so that *statements about numbers can refer to
-statements* — including themselves. Gödel built a statement that,
-decoded, says "this statement is unprovable," and the trap snaps
-shut: if it's provable the system proves a falsehood, and if it's
+statements* — including themselves.
+
+The encoding is small enough to do at the kitchen table. Give each
+symbol a code — say `S` (successor, "+1") is 2 and `0` is 1 — then
+write the codes as *exponents on the primes in order*. The numeral
+`S0` (that is, 1) becomes
+
+```
+g("S0") = 2^code(S) · 3^code(0) = 2² · 3¹ = 12
+```
+
+and 12 is recoverable: factor it (12 = 2·2·3), read off the
+exponents (2, 1), look up the codes — `S`, `0`. School's unique-
+factorization theorem guarantees the trip back is never ambiguous.
+Scale the same move up and the full statement `S0+S0=SS0` ("1+1=2")
+becomes 2²·3¹·5⁴·7²·11¹·13³·17²·19²·23¹ = 21,311,448,365,707,500 —
+one integer that *is* the statement. And now the payoff: questions
+about formulas become arithmetic about numbers. The script's
+`is_equation(g)` decides whether a formula contains `=` using
+nothing but division and remainders on g — it never sees a string.
+Gödel pushed the same move to its limit ("this number encodes a
+formula that has a proof" is also, monstrously, just arithmetic),
+then built a statement that, decoded, says "this statement is
+unprovable," and the trap snaps shut: if it's provable the system
+proves a falsehood, and if it's
 unprovable it is a truth the system cannot reach. So no consistent
 axiom system can prove everything true — **completeness** is dead.
 
@@ -223,22 +250,46 @@ python3 play/boolean_algebra.py   # logic as algebra: prove De Morgan by brute f
 python3 play/godel_numbering.py   # encode "1+1=2" as one integer and decode it back
 ```
 
+Each script is a sequence of printed "acts" staging the prose above:
+
+- **boolean_algebra.py** — the three operations as arithmetic, with
+  truth tables printed; De Morgan, idempotence and distributivity
+  proven by exhausting all worlds; a *false* law caught, with the
+  exact counterexample world printed; NOT/AND/OR rebuilt from NAND
+  alone and verified; and a one-bit adder — carry = AND, sum = XOR —
+  computing 1+1 = 10.
+- **godel_numbering.py** — the `2² · 3¹ = 12` encoding done by hand;
+  "1+1=2" turned into one 17-digit integer and factored back; and
+  `is_equation(g)`, a question about a *formula* answered with
+  nothing but arithmetic on its *number*.
+
 Things to try:
 
-- In `boolean_algebra.py`, add the **absorption law** `x OR (x AND y) = x`
-  and "prove" it. Then state a *false* theorem and watch the checker catch it.
-- Implement NAND as `1 − x·y` and convince yourself every other operation
-  can be written using only it (chapter 3 depends on this).
-- In `godel_numbering.py`, encode a longer formula. Watch the number
-  explode — then reflect that your laptop's RAM is one unimaginably large
+- In `boolean_algebra.py`, add the **absorption law**
+  `x OR (x AND y) = x` and prove it. Then invent your own plausible
+  lie and watch the prover name the world that kills it.
+- Build **XOR from NAND alone** and prove it equal to `(x + y) mod 2`.
+  (It can be done with four NANDs — chapter 3's adder does exactly
+  this in hardware.)
+- Predict, then check: the Gödel number of `SS0+SS0=SSSS0` ("2+2=4",
+  13 symbols) has how many digits? Encode it and count —
+  `len(str(godel_number("SS0+SS0=SSSS0")))`. The chapter claims 29.
+  Then reflect that your laptop's RAM is one unimaginably large
   Gödel number, decoded billions of times per second.
+- Write `is_sum(g)` in the style of `is_equation` (does the formula
+  mention `+`?) — one line, and you've reproduced the move Gödel
+  industrialized.
 
 ## The groundbreaking works
 
 - **Boole, *An Investigation of the Laws of Thought* (1854)** —
   [boole/boole-1854-laws-of-thought.pdf](boole/boole-1854-laws-of-thought.pdf).
   Chapters I–III are readable with the bridge above; watch him derive
-  `x² = x` on page 49 of the scan.
+  `x² = x` on page 49 of the scan. (One honest note: Boole's own `+`
+  was *exclusive* — he only allowed adding things that can't overlap,
+  and patched the gaps with subtraction. The clean inclusive OR used
+  in this chapter is the polish of his successors, Jevons and Peirce.
+  The scan shows a system being born, not the finished textbook.)
 - **Frege, *Begriffsschrift* (1879)** — the first complete formal logic.
   Notation is alien; read *about* it at the
   [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/frege/).

@@ -108,6 +108,25 @@ transistors build everything. When this chapter's code reports that an
 hundred for addition, billions for a CPU, and every single one is the
 same three-layer sandwich doing cutoff-or-saturation.
 
+Worth seeing once at full magnification: what "NAND builds
+everything" costs, gate by gate. Chapter 1 proved `NOT x = x NAND x`
+(1 gate), `AND = NOT(NAND)` (2), `OR = (NOT a) NAND (NOT b)` (3).
+XOR, the sum bit of addition, is `(a OR b) AND (a NAND b)` — trace
+it for a=1, b=0, every NAND spelled out:
+
+```
+OR(1,0)   = NAND(NOT 1, NOT 0) = NAND(0,1) = 1     (3 NANDs)
+NAND(1,0) =                                  1     (1 NAND)
+AND(1,1)  = NOT(NAND(1,1))     = NOT(0)    = 1     (2 NANDs)
+XOR(1,0)  =                                  1     (6 NANDs total)
+```
+
+Six NANDs — twelve transistors — to notice that two bits differ.
+The full price list, which the code counts live, climbs fast: NOT 1,
+AND 2, OR 3, XOR 6, a full adder 19, an 8-bit adder **152 NANDs**
+(304 transistors). Logic has a price list, and chip design — like
+chapter 7's algorithms — is the art of shopping wisely.
+
 ### Memory and time: the other two ingredients
 
 A computer also needs to *store* bits and to *march in step*. Both fall
@@ -143,11 +162,25 @@ python3 play/nand_computer.py
 ```
 
 The only primitive in that file is `nand()` — two transistors in real
-life. Everything else (NOT, AND, OR, XOR, adders) is wiring. It prints
-how many NANDs it took to add two numbers: that count × 2 is transistors.
+life. Everything else (NOT, AND, OR, XOR, adders) is wiring. Four acts:
+the derived truth tables; the **price list** (every gate's NAND count,
+measured live — the ladder from the prose: 1, 2, 3, 6, 19, 152); 99+58
+added with the gates counted; and **255 + 1 = 0** — all eight bits
+full, the longest possible carry chain, and the ninth bit doesn't
+exist, so the sum wraps to zero. Overflow is not a software bug; it's
+a fact of fixed-width hardware, and you'll meet it again in C.
 
-- Build a **multiplier** out of the adders. Watch the gate count explode —
-  now Moore's law has a *feel*.
+Things to try:
+
+- Predict before running: a full adder is two half adders (8 NANDs
+  each) plus an OR (3) — so an 8-bit adder should cost 8 × 19 = ?
+  Run and check against act 2.
+- Add a 9th bit to `add8` (make it `add9`) and watch 255 + 1 come out
+  right — then ask what happens at 511 + 1. The wall never vanishes;
+  it just moves. (Chapter 0's Python ints escape by *renting more
+  bits on demand* — from C code that glues adders like yours.)
+- Build a **multiplier** out of the adders. Watch the gate count
+  explode — now Moore's law has a *feel*.
 - Then do it with real chips: [Nand2Tetris](https://www.nand2tetris.org/)
   (free) takes this file's idea all the way to Tetris.
 
