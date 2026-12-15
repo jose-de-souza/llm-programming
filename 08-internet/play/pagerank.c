@@ -11,6 +11,7 @@
  * and over, until the vector stops moving).
  */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define N        6
@@ -74,6 +75,32 @@ int main(void) {
         for (int b = 0; b < (int)(rank[p] * 120); b++) putchar('#');
         printf("\n");
     }
+
+    /* -- the same answer, the slow honest way: actually surf ---------- */
+    printf("\nNow forget the algebra and DO it: one surfer, a million\n"
+           "random clicks (85%% follow a link, 15%% jump anywhere):\n\n");
+    long visits[N] = { 0 };
+    const long STEPS = 1000000;
+    int here = 0;
+    srand(1998);                               /* fixed seed: same walk every run */
+    for (long s = 0; s < STEPS; s++) {
+        visits[here]++;
+        if (rand() % 100 < 15) {               /* bored: jump anywhere */
+            here = rand() % N;
+        } else {                               /* follow a random link */
+            int k = rand() % outdeg[here];     /* which of my links?   */
+            for (int j = 0; j < N; j++)
+                if (links[here][j] && k-- == 0) { here = j; break; }
+        }
+    }
+    printf("  page     iterated   counted (%ld clicks)\n", STEPS);
+    for (int p = 0; p < N; p++)
+        printf("  %-7s  %.3f      %.3f\n",
+               NAME[p], rank[p], (double)visits[p] / STEPS);
+    printf("\nThe counted column needed no insight at all -- just clicking\n"
+           "and tallying -- and it agrees with the algebra to ~3 decimals.\n"
+           "PageRank IS the fraction of eternity; the iteration is merely\n"
+           "the fast way to compute where eternity settles.\n");
 
     printf("\nNote the sum column: 1.000 every iteration. Rank is water,\n"
            "poured between pages, never created. If you add a page with\n"

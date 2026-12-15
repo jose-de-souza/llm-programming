@@ -19,6 +19,24 @@ corpus.** GPT-class models (chapter 11) are trained mostly on crawled web
 text ([Common Crawl](https://commoncrawl.org/) descends directly from the
 crawlers of this era). No web, no training data, no LLMs.
 
+### The high-school bridge
+
+Two everyday pictures carry the whole chapter. First, **envelopes
+inside envelopes**: you write a letter (the web page), seal it in an
+envelope addressed "HTTP" (which request, which page), seal *that*
+inside one addressed "TCP" (byte numbers, so torn-up mail can be
+reassembled), and that inside one addressed "IP" (which machine on
+Earth). Every mail room on the way reads **only the outermost
+envelope** — that's why the routers in the middle never need to know
+what a web page is, and why the web could be invented without asking
+them. Second, **importance as a fraction of time**: if a tireless
+tourist wandered a city forever, taking random streets, the squares
+where they spend the most time are, by any honest measure, the
+central ones. No opinion involved — just counting where the walk
+goes. That counting is PageRank, and the only math it needs is
+sharing (a page's score splits evenly among its links) and
+averaging, repeated until the numbers sit still.
+
 ## The network, explained
 
 ### Packets: the un-phone-call
@@ -65,6 +83,21 @@ ladder of languages. When you load a page, HTTP rides on TCP, TCP on
 IP, IP on whatever wire or radio is handy — and each layer can be
 redesigned without disturbing the others (the web didn't ask the
 routers' permission to exist).
+
+Watch TCP earn its keep on one tiny transfer. Your message is 5,000
+bytes; it leaves as five numbered packets, bytes 1-1000, 1001-2000,
+and so on. Packets 1, 2, 4, 5 arrive; **packet 3 evaporates** at some
+congested router (IP made no promises). The receiver acknowledges
+what it can use in order — "I have everything up to byte 2000" — and
+keeps saying so as 4 and 5 land (it stores them; it just can't *pass
+them up* yet, because the stream must be in order). The sender,
+seeing the acknowledgement stuck at 2000 past its timeout, re-sends
+packet 3 alone; it arrives, the receiver slots it in between 2 and
+4, acknowledges byte 5000, done. The program upstairs saw nothing —
+just 5,000 clean bytes — and that invisibility, repaired chaos
+below and a calm stream above, is the entire product. (If the
+re-sent packet's twin *also* shows up later — IP can duplicate,
+too — the byte numbers expose it as old news and it's dropped.)
 
 ### The web: three small inventions on top
 
@@ -120,6 +153,26 @@ language, an eigenvector, computed by exactly this
 "multiply-and-repeat" — the same operation, it turns out, that chapters
 10-11 spend billions of: multiply a vector by a matrix, repeat).
 
+One round, by hand, on Play 2's six-page web, so the mechanism is
+yours. Everyone starts at rank 1/6. Three pages link to `home`:
+`about` (whose only link it is, so home receives about's whole 1/6),
+`blog` (which has three links, so home gets a third of blog's rank:
+1/18) and `orphan` (its only link: 1/6). Votes arriving at home:
+1/6 + 1/18 + 1/6 ≈ 0.389. Now the bored-surfer correction — 15% of
+rank is redistributed evenly, 85% flows along links:
+
+```
+home = 0.15/6 + 0.85 × 0.389 = 0.025 + 0.331 = 0.356
+```
+
+Run the play and read iteration 1: `home=0.356`. The same arithmetic,
+six pages at a time, twenty times over — that's the whole engine that
+organized the web. (By iteration 20 home has settled back to 0.247:
+its first-round bonanza came partly from `orphan`, whose own rank —
+nobody links to it — collapses to the bored-jump floor of 0.025,
+taking its donation down with it. Early iterations are gossip;
+convergence is the audit.)
+
 The self-referential definition became a self-correcting defense:
 making a page *look* important now requires links from genuinely
 important pages, which are precisely the ones that won't link to junk
@@ -158,14 +211,27 @@ back.
 gcc -Wall -O2 -o pagerank pagerank.c && ./pagerank
 ```
 
-A six-page "web" and the actual 1998 algorithm: a random surfer follows
-links; pages are ranked by where the surfer ends up. Watch it converge in
-a dozen iterations of multiply-and-add.
+A six-page "web" and the actual 1998 algorithm, twice over: first the
+iteration (watch it converge in a dozen rounds of multiply-and-add,
+with the sum column proving rank is only ever moved, never created) —
+then the **brute-force check**: an actual random surfer takes one
+million random clicks, the program tallies where the time went, and
+the counted fractions match the algebra to three decimals. The
+iteration is clever; the surfer is the *definition*. When a clever
+method and a dumb count agree, you can trust both.
+
+Things to try:
 
 - Add a page that *everyone* links to; watch it shoot to #1.
 - Build a "link farm" of pages pointing at your page — then notice your
   farm's pages have no incoming links themselves, so they have little rank
   to give. You've just rediscovered 25 years of SEO warfare.
+- Check the hand calculation from the prose: iteration 1 should print
+  `home=0.356`. Then change `DAMPING` to 1.0 (no bored jumps) and
+  watch what happens to `orphan` — and to convergence.
+- Cut the million clicks to ten thousand and the match degrades to ~2
+  decimals; raise it to ten million and it sharpens. You've met the
+  law of large numbers, which is chapter 9's opening act.
 
 ## The groundbreaking works
 

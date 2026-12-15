@@ -141,6 +141,24 @@ from chapter 9 onward becomes the only game in town: training a neural
 network is nothing but descending toward a minimum, step by locally
 best step.
 
+Walk the first three steps on this chapter's own map (Play 3's
+numbers), starting in Lisboa, and the proof shows itself. **Step 1:**
+Lisboa is settled at 0; its neighbours receive offers — Setúbal 50,
+Santarém 80, Évora 130, Leiria 130. **Step 2:** the nearest offer is
+Setúbal at 50; settle it. Setúbal now relays offers through itself:
+Évora via Setúbal would cost 50 + 100 = **150 — rejected**, because
+Évora already holds a direct offer of 130; Beja via Setúbal costs
+50 + 140 = 190, its first offer, accepted. **Step 3:** nearest
+unsettled is Santarém at 80; settle it (its relay to Évora,
+80 + 120 = 200, is also rejected). Next would come Évora itself,
+settled at 130 — and notice *why* 130 is now beyond doubt: any
+not-yet-considered route into Évora would have to leave through some
+unsettled city, and every unsettled city is already ≥ 130 away. The
+greedy rule isn't hopeful; it's airtight. That rejected 150 is the
+entire algorithm in one number — hold onto the feeling, because
+"keep the best offer seen so far, discard the rest" returns in
+chapter 9 as the inner loop of machine learning.
+
 ### Graphs: exploring a world you don't have a map of
 
 Dijkstra's map was *given*. The more common situation — the web, a
@@ -242,6 +260,28 @@ digital signal processing being a lecture-hall curiosity and being
 destination: the same "change representation until the problem gets
 easy" instinct is what chapter 10's networks automate, and GPU
 libraries lean on FFTs to make convolution cheap.)
+
+The knitting fits on the back of an envelope for four samples — the
+signal `[1, 1, 0, 0]` (a step: on, on, off, off). Split by position:
+evens `[1, 0]`, odds `[1, 0]`. Each half's 2-point transform is just
+sum-and-difference: E = [1+0, 1−0] = `[1, 1]`, and likewise O =
+`[1, 1]`. Now knit with the twiddle factor w = −i (a quarter turn,
+since the fundamental wave of 4 samples steps a quarter cycle per
+sample):
+
+```
+X[0] = E[0] + w⁰·O[0] = 1 + 1    = 2        (the DC term: the total)
+X[1] = E[1] + w¹·O[1] = 1 − i
+X[2] = E[0] − w⁰·O[0] = 1 − 1    = 0        (no "alternate every
+X[3] = E[1] − w¹·O[1] = 1 + i                sample" ingredient)
+```
+
+Recipe: `[2, 1−i, 0, 1+i]`. The two halves cost 2 operations each,
+the knit 4 — and the same split applies to each half recursively,
+which is the whole 1965 paper. The complex numbers are doing honest
+work, not decoration: each X[k] holds *how much* of frequency k
+(its magnitude) and *where the wave starts* (its angle — the
+"phase" whose strange power act 3 of the play demonstrates).
 
 ### Data structures: the shape of memory
 
@@ -366,6 +406,11 @@ frontier queue, hash-table seen-set (imported conceptually from
 indentation showing the ripple of depths. At the end it names the
 pages it never found — the orphans — and hands off, morally, to
 chapter 8's PageRank, whose input is exactly this crawl's output.
+(One manner is deliberately missing: there's no politeness delay,
+because both ends of this conversation are your own machine. Point
+a crawler at anyone else's server and the delay stops being
+optional — a crawler without one is indistinguishable from an
+attack.)
 
 ### Play 5 — packet routing: Dijkstra without a map
 
