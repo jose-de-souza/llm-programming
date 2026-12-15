@@ -13,6 +13,18 @@ data. Ritchie's C (1972) hit the enduring sweet spot: high-level enough to
 think in, low-level enough to write operating systems in — including the
 one you're using.
 
+### The high-school bridge
+
+You already do what a compiler does. When a word problem says "three
+more than twice the price" and you write `2p + 3`, you are
+*translating* a human notation into a stricter one with the same
+meaning — and you obey precedence (twice first, then three more)
+without being told. A compiler is that skill, mechanized, applied in
+the other direction: from a notation made for your head to the
+numbers chapter 4 ran. The whole chapter is variations on that one
+move, and the test of every rung is the same as in algebra class:
+*did the meaning survive the translation?*
+
 ## Translation, explained
 
 ### Rung 1 — the assembler: names for numbers
@@ -45,10 +57,23 @@ the machine-sized ones. That is much harder than the assembler's
 lookup, and it happens in recognizable stages:
 
 1. **Parsing.** The text is checked against the language's grammar and
-   turned into a tree: an `=` node whose right child is a `+` node
-   whose left child is a `*` node… The flat text was for you; the tree
-   is the program's real shape (operator precedence, nesting — all now
-   explicit).
+   turned into a tree — for `total = price * qty + tax;`:
+
+   ```
+           =
+          / \
+     total   +
+            / \
+           *   tax
+          / \
+     price   qty
+   ```
+
+   The flat text was for you; the tree is the program's real shape.
+   Operator precedence — the "multiply before add" you learned in
+   school — is nothing but the rule for *which node sits lower in
+   the tree*, and once the tree is built the question never comes up
+   again.
 2. **Optimization.** The compiler rewrites the tree under one oath:
    *never change the program's observable meaning.* It folds constants
    it can compute now, deletes code that can't be reached, hoists work
@@ -62,7 +87,29 @@ lookup, and it happens in recognizable stages:
    juggling them is a famous algorithmic problem), instructions get
    chosen and ordered, and out comes assembly, handed to rung 1.
 
-Run `gcc -S hello.c` below and you can *read* stage 3's output.
+Run `gcc -S hello.c` below and you can *read* stage 3's output. The
+heart of it, on this book's machine (yours will be near-identical):
+
+```asm
+main:
+    pushq   %rbp              # bookkeeping: save the old stack frame
+    movq    %rsp, %rbp        # ...and start a new one (chapter 6 explains)
+    leaq    .LC0(%rip), %rax  # rax = address of "Hello, world!"
+    movq    %rax, %rdi        # 1st argument goes in rdi (the convention)
+    call    puts@PLT          # puts?! we wrote printf!
+    movl    $0, %eax          # return value 0
+    popq    %rbp
+    ret
+```
+
+Two discoveries hide in those eight lines. First, `call puts` —
+you wrote `printf("Hello, world!\n")`, and the compiler noticed the
+format string has no `%` codes and ends in a newline, so it swapped
+in the simpler, faster `puts`. That is stage 2 caught red-handed:
+your program's *meaning* survived; its *text* did not. Second,
+there's no `syscall` anywhere — the compiled program delegates to
+the C library (`puts` eventually makes chapter 4's write syscall for
+you). Comfort is layers.
 
 A compiler buys more than comfort: it buys **portability**. C has no
 registers and no x86 in it, so the same source compiles for an ARM
@@ -141,15 +188,54 @@ objdump -d hello2 | less              # see the machine code inside the binary
 
 Compare `hello_generated.s` with the hand-written `hello.s`, and the
 `objdump` output with `hello.hex` — the whole chapter is in that diff.
-Notice `hello0` is 174 bytes while `hello2` is ~16 KB: you are paying for
-portability, linkers and the C runtime. Abstraction has a price tag, and
-it's usually worth it.
+In the `objdump` of `main` you will find this line:
+
+```
+114c:  b8 00 00 00 00    mov $0x0,%eax
+```
+
+`b8` — the exact opcode you hand-wrote in chapter 4 (`b8 01 00 00
+00`, "load a constant into eax"), now emitted by the compiler, with
+0 instead of 1. The ladder's rungs really do stand on each other:
+rung 2 writes rung 0's bytes. Notice also `hello0` is 174 bytes
+while `hello2` is ~16 KB: you are paying for portability, linkers
+and the C runtime. Abstraction has a price tag, and it's usually
+worth it.
 
 In `hello.lisp` and `hello.py`, note the last stunt: the program builds a
 piece of code as a data structure, then runs it. That loop — code is data
 — came from Turing via McCarthy, and it is why a 2020s language model
 (chapter 11) can *write programs*: to a computer, code was always just more
-text.
+text. (One honest asymmetry: Python's `eval` takes a *string* — flat
+text it must re-parse — while LISP's code-as-data is the parse tree
+itself, lists all the way down, editable with the same functions that
+edit any list. Python has the trick; LISP has the religion.)
+
+Things to try:
+
+- `python3 -m dis play/hello.py` — Python, the "interpreted"
+  language, has a compiler inside: `dis` shows the **bytecode** it
+  compiles to (`LOAD_NAME print`, `CALL 1`, …) — a chapter-4-style
+  instruction set for a machine that doesn't exist in silicon. The
+  ladder has rungs *inside* the rungs.
+- In `hello.c`, change the string to `"Hello, %s!\n"` with an
+  argument, re-run `gcc -S`, and watch the compiler switch back from
+  `puts` to `printf` — the optimization only fires when meaning is
+  provably preserved.
+- Paste `hello.c` into [godbolt.org](https://godbolt.org/), switch
+  the compiler to ARM gcc, and watch the same five lines of C become
+  a *different* machine's instructions — portability, live.
+- Count the ceremony: rung 0 took 174 hand-crafted bytes, rung 4
+  takes one line. Now read the file sizes the other way and ask what
+  grew: `ls -la play/` after building everything.
+
+One more thing to carry forward. Every rung of this ladder — the
+assembler's lookup, the compiler's oath-bound rewrites, even LISP's
+self-definition — is still **rules written by a human**: somewhere, a
+person decided exactly what every input becomes. Hold that fact up
+and look at it, because it is about to stop being true: in chapter 9
+the rules start being *learned from data*, and nobody writes them at
+all. The ladder ends at a cliff.
 
 ## The groundbreaking works
 

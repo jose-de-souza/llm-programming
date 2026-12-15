@@ -13,6 +13,19 @@ numbers — loadable, copyable, writable by other programs (that's what a
 compiler is). Three years later Shannon's information theory named the
 unit all of it is measured in: the bit.
 
+### The high-school bridge
+
+Two notations carry this chapter, and both are place value (chapter
+2's bridge). **Binary** you have: positions worth 1, 2, 4, 8, … and
+digits 0/1, because each digit is one of chapter 3's switches. The
+new one is **hexadecimal** — base 16, digits `0-9` then `a-f` (10-15)
+— and it exists purely for human comfort: one hex digit is *exactly*
+four bits (`b` = 11 = `1011`), so one byte is exactly two hex digits.
+`b8` means `1011 1000` — same bits, a third the typing, and after a
+page of it you read bytes the way you read clock faces. A prefix
+like `0x` (as in `0x400078`) just announces "hex ahead." That's all
+the math this chapter needs; the rest is one idea from 1945.
+
 ## The stored-program computer, explained
 
 ### Memory: one long street of numbered mailboxes
@@ -167,11 +180,54 @@ python3 play/toy_cpu.py --trace   # watch every fetch-decode-execute cycle
 ```
 
 Same architecture as above, shrunk to 8 instructions and 100 memory
-cells: program and variables share the cells, and the machine does
-nothing but *fetch, decode, execute*, millions of— well, 97 times.
-Try making it compute 10!, then try making an instruction overwrite
-another instruction (self-modifying code — perfectly legal, and the
-reason stored-program was a big deal).
+cells — and the cells hold **plain integers**: an instruction is
+stored as the single number `opcode × 100 + argument`, so `LOADI 10`
+sits in memory as 410 and `STORE 90` as 190. Decoding is one
+`divmod`. Here are the first cycles of the trace, read aloud:
+
+```
+cycle 1  pc= 0  [410] LOADI 10   acc=  0  counter= 0  sum= 0
+cycle 2  pc= 1  [190] STORE 90   acc= 10  counter= 0  sum= 0
+cycle 3  pc= 2  [400] LOADI  0   acc= 10  counter=10  sum= 0
+```
+
+Cycle 1: the cell at address 0 holds 410; split it — opcode 4
+(`LOADI`), argument 10 — and execute: the accumulator becomes 10
+(visible one line later: the trace prints state as the cycle
+*starts*). Cycle 2: 190 splits into `STORE 90` — the 10 lands in
+cell 90, the `counter` column picks it up next line. Fetch a
+number, split it, act, advance — chapter 2's four-line Turing loop,
+wearing work clothes.
+
+The script runs three acts:
+
+- **Act 1** — 1+2+…+10 = 55 in 97 fetch-decode-execute cycles
+  (`--trace` shows every one).
+- **Act 2** — a raw **memory dump** after the run: cells 0-13 hold
+  410, 190, 400, … and cell 91 holds the answer 55 — and *nothing
+  in memory marks which is which*. Von Neumann's idea, stared at
+  directly.
+- **Act 3** — a program that **rewrites itself**: instructions 0-2
+  compute 99 + 400 = 499 and store it at address 4, overwriting the
+  instruction the listing shows (`LOADI 11`, stored as 411) before
+  the program counter gets there. The program that ran is not the
+  program that was written. Loaders, JIT compilers and
+  self-patching viruses all walk through this door — chapter 6's
+  `bounds.c` shows it opened by accident.
+
+Things to try:
+
+- Make it compute 10! (keep multiplying by repeated ADDition — you
+  will discover why real CPUs grew a `mul` instruction).
+- Predict, then check: change act 3's constant in cell 95 from 400
+  to 100 and re-decode — what instruction does 99 + 100 = 199 spell,
+  and what does the program do now? (Consult the opcode table:
+  199 = opcode 1, argument 99.)
+- In act 1's program, change the `JUMP 4` at address 12 to `JUMP 0`
+  and predict the behaviour before running. Trace it: each pass
+  resets the counter to 10 right after decrementing it, so JZERO
+  never sees 0 — you've rebuilt chapter 2's LOOPER by accident, on a
+  machine with no step budget. Ctrl-C is your halting oracle.
 
 ## The groundbreaking works
 
