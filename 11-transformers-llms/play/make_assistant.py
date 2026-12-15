@@ -80,19 +80,25 @@ def load_examples(maxlen, n=2000):
     return [fmt(r["instruction"], r["response"]) for r in ds]
 
 
-def train(steps, lr, maxlen, batch):
-    from peft import LoraConfig, get_peft_model
+def train(steps, lr, maxlen, batch, resume):
+    from peft import LoraConfig, PeftModel, get_peft_model
 
     tok = AutoTokenizer.from_pretrained(BASE)
     tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(BASE)
 
-    # Freeze the mountain, train the patches.
-    lora = LoraConfig(
-        r=16, lora_alpha=32, lora_dropout=0.05, task_type="CAUSAL_LM",
-        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
-    )
-    model = get_peft_model(model, lora)
+    if resume and os.path.isdir(ADAPTER_DIR):
+        print(f"resuming from the adapter in {ADAPTER_DIR}/")
+        model = PeftModel.from_pretrained(model, ADAPTER_DIR,
+                                          is_trainable=True)
+    else:
+        # Freeze the mountain, train the patches.
+        lora = LoraConfig(
+            r=16, lora_alpha=32, lora_dropout=0.05,
+            task_type="CAUSAL_LM",
+            target_modules=["q_proj", "k_proj", "v_proj", "o_proj"],
+        )
+        model = get_peft_model(model, lora)
     model.print_trainable_parameters()  # ~0.2% — read that line twice
 
     texts = [t + tok.eos_token for t in load_examples(maxlen)]
@@ -179,8 +185,12 @@ if __name__ == "__main__":
     ap.add_argument("--batch", type=int, default=4)
     ap.add_argument("--base", action="store_true",
                     help="chat with the raw base model (no adapter)")
+    ap.add_argument("--resume", action="store_true",
+                    help="continue training the saved adapter instead "
+                         "of starting a new one")
     args = ap.parse_args()
     if args.mode == "train":
-        train(args.steps, args.lr, args.maxlen, args.batch)
+        train(args.steps, args.lr, args.maxlen, args.batch,
+              args.resume)
     else:
         chat(args.base)
