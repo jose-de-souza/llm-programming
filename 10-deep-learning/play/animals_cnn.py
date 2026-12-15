@@ -57,10 +57,33 @@ def animal_subset(dataset):
     return dataset
 
 
+def dump_filters(model, n=6):
+    """Print the first layer-1 filters as 3x3 numbers. After training,
+    look for rows/columns of opposite sign: those are edge detectors,
+    and nobody asked for them — backprop sculpted them out of noise
+    (AlexNet's figure 3, reproduced on your desk)."""
+    w = model.features[0].weight.detach().cpu().mean(dim=1)  # avg RGB -> (32,3,3)
+    print(f"\nlayer-1 filters, the first {n} of 32 (3x3 weights, RGB-averaged):")
+    for row in range(3):
+        line = "   ".join(" ".join(f"{w[f, row, col]:+.2f}" for col in range(3))
+                          for f in range(n))
+        print("  " + line)
+    print("  (a filter with one side + and the other side - fires on an edge;")
+    print("   re-run --filters after more epochs and watch them sharpen)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--epochs", type=int, default=5)
+    ap.add_argument("--filters", action="store_true",
+                    help="skip training: load animals.pt, show layer-1 filters")
     args = ap.parse_args()
+
+    if args.filters:
+        model = SmallNet(len(ANIMALS))
+        model.load_state_dict(torch.load("animals.pt", map_location="cpu"))
+        dump_filters(model)
+        return
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     norm = T.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
@@ -108,6 +131,7 @@ def main():
     print("\nNotice cat/dog confusions — the network makes HUMAN-like errors.")
     torch.save(model.state_dict(), "animals.pt")
     print("weights saved to animals.pt")
+    dump_filters(model)
 
 
 if __name__ == "__main__":

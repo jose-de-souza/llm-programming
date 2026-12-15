@@ -133,6 +133,21 @@ one rule:
 > truth was *yes*, raise the weight of every input that was active. If
 > it said *yes* when truth was *no*, lower them.**
 
+Watch one mistake happen, in full, on a committee of three pixels
+(learning step 0.1, weights starting at zero like Play 2's). An X-ish
+example arrives — pixels `(1, 0, 1)`, true answer *yes*. The vote:
+0·1 + 0·0 + 0·1 + bias 0 = 0, not positive, so the machine says *no*.
+Wrong — so every **active** input gets raised by 0.1: weights become
+`(0.1, 0, 0.1)`, bias 0.1 (pixel 2 sat out the vote and is left
+alone). Now an O-ish example, pixels `(0, 1, 1)`, true answer *no*.
+The vote: 0.1·1 + 0.1·1 + 0.1 = 0.3, positive, says *yes* — wrong the
+other way, so the active inputs drop by 0.1: weights `(0.1, −0.1, 0)`,
+bias 0. Read the final line slowly: pixel 1 (only ever in X) is
+positive, pixel 2 (only in O) negative — and pixel 3, which appeared
+in *both*, was pushed up and then straight back down to zero. Two
+mistakes, and the machine has already sorted the pixels into
+X-evidence, O-evidence, and noise. Nobody told it which was which.
+
 That's the entire algorithm. Each mistake nudges the voting power of
 exactly the inputs that participated in the mistake, in the direction
 that would have reduced it. Intuition: pixels that keep showing up in
@@ -235,9 +250,14 @@ Six training messages, word counting, Bayes' rule — and it classifies
 new messages with calibrated confidence. In C (chapter 6) the model's
 nature is undisguised: the whole "vocabulary" is an array of words
 with two integer counts each, and training is walking strings and
-incrementing integers — learning, at this scale, is bookkeeping. Add
-your own training lines, and try to fool it. This exact method
-guarded inboxes for a decade.
+incrementing integers — learning, at this scale, is bookkeeping. The
+last act takes the close call ("win the project", P_spam = 0.21) and
+**itemizes the verdict word by word**: `win` has history 2-spam,
+0-ham, so it tips the scale +1.12 toward spam; `the` (0 vs 3) tips
+−1.37 back; `project` −1.08 more; sum the tips and the scale reads
+HAM. No word is special and no rule was written — the verdict is
+counting, added up. Add your own training lines, and try to fool it.
+This exact method guarded inboxes for a decade.
 
 ## Play 2 — one neuron learns to read
 
@@ -247,7 +267,7 @@ gcc -Wall -O2 -o perceptron perceptron.c && ./perceptron
 
 A perceptron with 25 inputs (the pixels of a noisy 5×5 image) learns
 to tell X from O. Watch the error count fall per epoch — the weights
-start random and end up *being* the knowledge. Nobody wrote an
+start at zero, no opinions at all, and end up *being* the knowledge. Nobody wrote an
 X-detector; it condensed out of examples. And C makes the model's
 true size undisguisable: the entire "brain" is `double weights[25];
 double bias;` — 26 numbers, printed at the end as the 5×5 template

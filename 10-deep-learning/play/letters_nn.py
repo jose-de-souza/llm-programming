@@ -61,6 +61,12 @@ if __name__ == "__main__":
     b2 = np.zeros(n_out)
     lr = 0.5
 
+    # ---- the "before" photo: what do random weights know?
+    h_t = np.tanh(X_test @ W1 + b1)
+    acc0 = (softmax(h_t @ W2 + b2).argmax(axis=1) == y_test).mean()
+    print(f"before training   test accuracy={acc0:.1%}   "
+          f"(6 letters, so guessing is ~16.7%)")
+
     for epoch in range(30):
         # ---- forward pass: pixels -> hidden layer -> letter scores
         h = np.tanh(X_train @ W1 + b1)

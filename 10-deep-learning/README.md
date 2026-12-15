@@ -106,6 +106,38 @@ per unit increase of that weight, so training will push it *down*,
 scaled by the learning rate. That multiplication is all backprop ever
 does.
 
+Now do one complete training step, every number written down, on the
+smallest network that can be called one: input → one hidden neuron →
+output.
+
+```
+x = 1  --w1 = 0.5-->  h = ReLU(w1·x)  --w2 = 0.8-->  y = w2·h
+target t = 1,  loss L = (y − t)²
+```
+
+**Forward.** h = ReLU(0.5 · 1) = 0.5; y = 0.8 · 0.5 = 0.4;
+L = (0.4 − 1)² = **0.360**. Too low, and we're 0.6 short.
+
+**Backward** (rates multiply, rightmost first):
+
+- dL/dy = 2(y − t) = −1.2 — "the loss falls 1.2 per unit y rises."
+- w2's slope: y rises h = 0.5 per unit of w2, so
+  dL/dw2 = −1.2 × 0.5 = **−0.6**.
+- h's rate: dL/dh = −1.2 × w2 = −0.96; the ReLU is in pass-through
+  (its input 0.5 > 0, rate 1), so that −0.96 flows through intact.
+- w1's slope: the sum rises x = 1 per unit of w1, so
+  dL/dw1 = −0.96 × 1 = **−0.96**.
+
+**Nudge** (learning rate 0.1, downhill = minus the slope):
+w2 = 0.8 − 0.1·(−0.6) = 0.86; w1 = 0.5 − 0.1·(−0.96) = 0.596.
+
+**Forward again**, to see what we bought: h = 0.596,
+y = 0.86 × 0.596 = 0.513, L = (0.513 − 1)² = **0.238**. The loss
+fell from 0.360 to 0.238 in one step, both weights moving at once,
+each by exactly its own responsibility for the error. Run this with
+a pencil once in your life; after that, "training a 175-billion-
+parameter model" parses as *this, wider, repeated*.
+
 The 1986 insight is about *efficiency and sharing*: compute the slopes
 **backwards**, from the loss toward the input. First get each output
 neuron's effect on the loss (easy, it's direct); step back one layer —
@@ -186,6 +218,25 @@ experiment: a sentence deliberately held out of training, so the old
 counting model's answer is a zero *forever* — and the embedding
 model answers it anyway.
 
+### Epilogue: the recurrent decade
+
+One chapter of history sits between this chapter and the next, and
+it deserves a paragraph so the next one makes sense. Chatbot v2
+predicts from a fixed two-word window; the obvious upgrade is a
+network that reads a sentence **one word at a time, carrying a
+memory** — a hidden vector, updated at each word, that summarizes
+everything read so far. That's a **recurrent neural network** (RNN),
+and its refinement, the **LSTM** (Hochreiter & Schmidhuber, 1997,
+which added trainable gates deciding what the memory keeps and
+forgets), owned sequence modeling for twenty years — Google
+Translate ran on LSTMs in 2016. But the design has two built-in
+taxes: the whole past must squeeze through one fixed-size memory
+(by word forty, word one is a rumor), and each word must wait for
+the previous word's update, so training can't spread across a
+thousand GPUs. The 2017 paper that opens chapter 11 is titled
+"Attention Is All You Need" — the pointed claim being that the
+*recurrence* can go, and with it both taxes.
+
 ## Play 1 — watch backprop read letters (numpy, 2 minutes)
 
 ```bash
@@ -193,8 +244,10 @@ pip install numpy
 python3 play/letters_nn.py
 ```
 
-A 35→16→6 network learns the letters A C E H L T from noisy 7×5 images,
-going from 17% (chance) to ~99% in 30 epochs. The six lines marked
+A 35→16→6 network learns the letters A C E H L T from noisy 7×5 images.
+It scores itself *before* training first — ~19%, guessing level for six
+letters — then climbs to ~99% in 30 epochs; the before-line is there so
+the climb means something. The six lines marked
 `BACKPROP` are the 1986 algorithm, unabridged. Things to try:
 
 - Set `n_hidden = 2` — too narrow to represent six letters; watch it cap out.
@@ -219,9 +272,14 @@ judging the machine.
 
 The architecture is three `Conv2d` blocks: sliding learned filters. Layer
 1 learns edge detectors (nobody told it to), layer 2 textures, layer 3
-parts. This learned hierarchy is what beat 40 years of hand-engineered
-vision — and "don't hand-engineer, learn it" is the lesson chapter 11
-takes to its conclusion.
+parts. Don't take the parenthesis on faith: after training the script
+**prints the first six layer-1 filters as raw 3×3 numbers** (and
+`--filters` re-prints them anytime from the saved `animals.pt`). Look
+for a filter whose left side is positive and right side negative —
+that's an edge detector, sculpted out of random noise by backprop
+because edges pay. This learned hierarchy is what beat 40 years of
+hand-engineered vision — and "don't hand-engineer, learn it" is the
+lesson chapter 11 takes to its conclusion.
 
 ## Play 3 — chatbot v2: the same bot, now with a brain (pure C)
 

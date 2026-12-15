@@ -93,6 +93,38 @@ static double p_spam(const char *text) {
     return 1.0 / (1.0 + exp(score_acc[1] - score_acc[0]));
 }
 
+/* ------------------- the verdict, itemized: evidence word by word */
+
+static double running;
+
+static void explain_word(const char *w, int unused) {
+    (void)unused;
+    int id = word_id(w, 0);
+    int cs = id >= 0 ? count[0][id] : 0;    /* times seen in spam */
+    int ch = id >= 0 ? count[1][id] : 0;    /* times seen in ham  */
+    double ev = log((cs + 1.0) / (total_words[0] + n_vocab))
+              - log((ch + 1.0) / (total_words[1] + n_vocab));
+    running += ev;
+    printf("  %-10s %5d %5d      %+.2f   -> %s\n",
+           w, cs, ch, ev, ev > 0 ? "spam" : ev < 0 ? "ham" : "neutral");
+}
+
+static void explain(const char *text) {
+    printf("\nthe verdict, itemized: \"%s\"\n\n", text);
+    printf("  word        spam   ham   evidence (log-ratio)\n");
+    running = log((double)docs[0] / docs[1]);   /* the prior */
+    for_each_word(text, explain_word, 0);
+    printf("  %-10s %5d %5d      %+.2f   (the prior: docs seen)\n",
+           "(prior)", docs[0], docs[1], log((double)docs[0] / docs[1]));
+    printf("  ------------------------------------------\n");
+    printf("  total                       %+.2f   -> %s  (P_spam=%.2f)\n",
+           running, running > 0 ? "SPAM" : "HAM", p_spam(text));
+    printf("\nEach word tips the scale by exactly its counting history —\n"
+           "no word is special, no rule was written. 'win' appears twice\n"
+           "in spam and never in ham, so it pushes up; 'the' lives in ham\n"
+           "here, so it pushes down. The verdict is the sum of the tips.\n");
+}
+
 int main(void) {
     train();
     printf("trained on %d messages, vocabulary of %d words\n\n",
@@ -102,6 +134,7 @@ int main(void) {
         printf("  %-4s (P_spam=%.2f)  \"%s\"\n",
                p > 0.5 ? "SPAM" : "HAM", p, TESTS[i]);
     }
+    explain(TESTS[2]);                      /* the close call */
     printf("\nA 1763 theorem, counting, and logarithms — that's the whole\n"
            "filter. Add your own training lines and watch it adapt.\n");
     return 0;
