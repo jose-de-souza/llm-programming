@@ -4,8 +4,8 @@ objects.py — classes: shapes you define yourself.
 The chapter's five built-in shapes (int, str, list, dict, tuple) run
 out the moment your data has structure of its own. A class is how you
 add a sixth shape: data plus the functions that belong with it, under
-one name. Everything here is the full syntax you need to read
-chapter 10's PyTorch models — there is no more to the grammar.
+one name. Everything here is the full class syntax you need to read
+chapter 10's PyTorch models — there is no more to that grammar.
 
 Run it:  python3 objects.py
 """
@@ -28,8 +28,12 @@ class Account:
 
 
 class Savings(Account):                 # a Savings IS an Account, plus...
-    def add_interest(self, percent):
-        self.deposit(self.balance * percent / 100)
+    def __init__(self, owner, rate):
+        super().__init__(owner)         # the parent's birth runs first
+        self.rate = rate                # ...then the child adds its own
+
+    def add_interest(self):
+        self.deposit(self.balance * self.rate / 100)
 
 
 class Sentence:
@@ -98,21 +102,23 @@ def act3():
 def act4():
     print("=== Act 4: inheritance — a shape built on a shape ===\n")
 
-    pot = Savings("ada")
+    pot = Savings("ada", rate=10)
     pot.deposit(200)
-    pot.add_interest(10)
+    pot.add_interest()
     print(f'  class Savings(Account): ...   # a Savings IS an Account, plus')
-    print(f"  pot = Savings(\"ada\"); pot.deposit(200); pot.add_interest(10)")
+    print(f'  pot = Savings("ada", rate=10); pot.deposit(200); pot.add_interest()')
     print(f"  pot.balance = {pot.balance:.0f}")
     print(f"  isinstance(pot, Account) = {isinstance(pot, Account)}\n")
 
-    print("  Savings wrote ONE new verb and inherited the rest — deposit,")
-    print("  __repr__, the refusal of negative amounts — from Account.")
-    print("  This is the whole trick chapters 10-11 ride: PyTorch ships a")
-    print("  base class, nn.Module, with the training machinery built in;")
-    print("  you write  class MiniGPT(nn.Module):  fill __init__ with your")
-    print("  layers and forward() with your arithmetic, and inherit the")
-    print("  rest. You now know that entire syntax.\n")
+    print("  Savings opened its birth with super().__init__(owner) — the")
+    print("  parent's __init__ runs first, then the child adds its rate —")
+    print("  wrote ONE new verb, and inherited the rest: deposit, __repr__,")
+    print("  the refusal of negative amounts. This is the whole trick")
+    print("  chapters 10-11 ride: PyTorch ships a base class, nn.Module,")
+    print("  with the training machinery built in; you write")
+    print("  class MiniGPT(nn.Module):  open __init__ with super().__init__(),")
+    print("  fill it with your layers and forward() with your arithmetic,")
+    print("  and inherit the rest. You now know that entire syntax.\n")
 
 
 def act5():

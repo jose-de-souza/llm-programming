@@ -113,4 +113,5 @@ if __name__ == "__main__":
     act5()
     act6()
     print("Five shapes — int, str, list, dict, tuple — cover ninety percent")
-    print("of all Python ever written, including every line in this course.")
+    print("of all Python ever written; float, bool and set (the chapter's")
+    print("bit players) mop up most of the rest.")

@@ -4,7 +4,8 @@ in nearly every Python file in this course.
 
 Nothing here is deep. All of it is load-bearing: f-strings, slices,
 comprehensions, enumerate/zip, exceptions, and files with `with`.
-Learn these six and every play in chapters 1-11 reads as plain prose.
+Learn these six and every Python play in the course reads as plain
+prose.
 
 Run it:  python3 everyday.py
 """

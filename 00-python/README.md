@@ -24,8 +24,9 @@ open and extensible). He named it after *Monty Python's Flying
 Circus*, not the snake. The first public release went out in February
 1991, and Python's first appearance in print came that same year — a
 CWI Quarterly paper by van Rossum and Jelke de Boer, included in this
-chapter, whose opening line is as modest as origins get: *"Python is a
-versatile interpreted language developed by the first author."*
+chapter, which presents the newborn language in a sentence as modest
+as origins get: *"Python is a versatile interpreted language
+developed by the first author."*
 Thirty-five years later, the versatile interpreted language runs the
 AI era: PyTorch, which trains the models of chapters 10 and 11, is
 driven from Python by essentially everyone in the field.
@@ -90,9 +91,9 @@ checked there in five seconds, and the habit of checking is worth
 more than the chapter. Two helpers live there: `help(len)` explains
 anything, and `dir("abc")` lists everything a string can do. (When
 you're done, `exit()` — or Ctrl-D — hands the terminal back; everyone
-gets trapped in their first REPL once.) A `.py`
-file is nothing more than the same statements saved for replay:
-`python3 names.py` runs them top to bottom.
+gets trapped in their first REPL once.) A `.py` file is nothing more
+than the same statements saved for replay: `python3 names.py` runs
+them top to bottom.
 
 ### Names are labels, not boxes
 
@@ -140,8 +141,9 @@ control. Safety on.
 
 ### The shapes of data
 
-Five built-in shapes cover this course and most of all Python ever
-written. The first is an old friend behaving strangely: **int**.
+Five built-in shapes, plus three bit players waiting at the end of
+the section, cover this course and most of all Python ever written.
+The first is an old friend behaving strangely: **int**.
 C's `int` will be a fixed row of mailboxes — 32 bits, silent
 overflow past ~2.1 billion. Python's int simply *grows*:
 
@@ -178,7 +180,11 @@ age["grace"] = 85
 ```
 
 The language itself runs on it — every module and object keeps its
-names in one. It will also be the single most useful tool in your
+names in one. (And a miss needn't be an error: `age.get("alonzo", 0)`
+answers 0 instead of raising when the name is absent — chapter 2's
+Turing machine reads its infinite tape exactly this way, every
+untouched cell just an absent key answering blank.) It will
+also be the single most useful tool in your
 early chapters (counting words, mapping states to actions), and
 chapter 7 builds the machine itself in C (`hash_table.c`) to show
 why the lookup is fast.
@@ -187,10 +193,20 @@ why the lookup is fast.
 unpacking: `x, y = point`, and the no-temporary swap `a, b = b, a`
 (chapter 6 does that job with two pointers and three lines).
 
-Underneath the five shapes, one uniformity: **everything is an
+And the three bit players. **float** holds decimal numbers —
+`loss = 2.303` — as binary fractions that cannot quite say 1/10
+(the Things to try below stages the famous demonstration); it is the
+shape every neural network in chapters 10-11 computes in. **bool**
+is just `True` and `False`, the shape every comparison returns.
+**set** is a dict with no values — only keys, only uniqueness:
+`sorted(set(text))` is how chapter 11's mini_gpt.py discovers its
+alphabet, every distinct character of the corpus, in one move.
+
+Underneath them all, one uniformity: **everything is an
 object.** `type(42)` is `int`, `type(len)` is a function type, and
-`type(type(42))` is `type` — even types are objects. Which sets up
-the most consequential section of the chapter:
+`type(type(42))` is `type` — even types are objects. File that fact
+away: it falls due twice below, when functions turn out to be values
+you can label and store, and when classes close the case.
 
 ### Indentation is the syntax
 
@@ -216,19 +232,29 @@ chapters 1-5 — is shaped the same way.
 The rest of the control vocabulary reads almost as English, so a
 glance is enough: `for item in items:` walks any collection
 directly (no index ceremony — and when you *do* want numbers,
-`range(5)` yields 0..4, counting from 0 like the chapter);
-`while cond:` repeats; `def name(args):` makes a function;
-`return` hands back a value.
+`range(5)` counts 0..4, from 0 like the chapter); `while cond:`
+repeats; `def name(args):` makes a function; `return` hands back a
+value. A longer decision is a chain — `if` … `elif` … `else`, each
+arm its own block; chapter 4's toy CPU is essentially one long chain
+of these. Conditions are built with the plain words `and`, `or` and
+`not` (no symbols), and each condition is itself a value — a `bool`
+from the shapes section, storable like any other. For the small
+cases there is even a one-line fork, an *expression* with a
+condition in the middle — `label = "even" if n % 2 == 0 else "odd"`
+— which the later chapters use freely mid-line.
 
 ### The everyday grammar
 
 Six small constructions carry nearly every Python file in this course;
-none is deep, all are load-bearing, and `play/everyday.py` stages each
-one. First, **f-strings** — sentences with holes in them:
+none is deep, all are load-bearing, and `play/everyday.py` stages all
+six. Four of them fit in this section; the other two — errors and
+files — earn sections of their own just below. First, **f-strings**
+— sentences with holes in them:
 
 ```python
 name = "ada"; score = 19 * 8
 f"{name} scored {score}"      # 'ada scored 152'
+loss = 2.302585; step = 7
 f"{loss:.3f}"                 # '2.303'  — 3 decimals
 f"step {step:5}"              # 'step     7' — aligned, width 5
 ```
@@ -242,19 +268,24 @@ exactly this.
 `s = "transformer"`, `s[:5]` is `'trans'` (the end index is
 excluded), `s[-6:]` is `'former'` (negatives count from the end),
 `s[::2]` takes every second letter and `s[::-1]` reverses. A slice
-always *builds a new object* — which is why `a[:]` doubles as the
-explicit-copy spell of the phrasebook.
+always *builds a new object* — which is why `a[:]` doubled as the
+explicit-copy spell back in the names-are-labels section.
 
 **Comprehensions** fold a loop into one readable line:
 
 ```python
 [n * n for n in range(6)]              # [0, 1, 4, 9, 16, 25]
 [n for n in range(10) if n % 2 == 0]   # [0, 2, 4, 6, 8]
-{w: len(w) for w in words}             # a dict, built the same way
+words = ["attention", "is", "all"]
+{w: len(w) for w in words}             # {'attention': 9, 'is': 2, 'all': 3}
 ```
 
 Read them left to right — *build n·n, for each n, keeping those
 where…* — and you can read half the course's Python at a glance.
+Drop the brackets when the result feeds straight into a function
+call and you have a *generator expression* — `all(n % p for p in
+found)` is how chapter 1 tests a prime — the same shape, handing
+over items one at a time instead of building the whole list first.
 Finally, **enumerate and zip** walk collections with company:
 `for i, w in enumerate(words):` hands you index and item together,
 `for a, b in zip(xs, ys):` walks two lists in lockstep, and the
@@ -294,12 +325,15 @@ with open("notes.txt") as f:
 
 `with` opens the file, ties the label `f`, and **guarantees the
 close** when the block ends — even if an exception flies through the
-middle. Chapter 11's `mini_gpt.py` reads its training text with this
-exact shape.
+middle. Chapter 11's `mini_gpt.py` opens its training text inside
+this exact `with` — reading it in one gulp, `f.read()`, instead of
+line by line.
 
 An `import` ties a label to a whole file of code: `import sys` makes
 `sys.getrefcount` reachable; `import torch.nn as nn` (chapter 11's
-actual line) ties a shorter label of your choosing. Python ships
+actual line) ties a shorter label of your choosing; and `from
+itertools import product` (chapter 1's actual line) reaches inside a
+module and ties a label to one name only. Python ships
 with a famously large standard library ("batteries included" is the
 community's own slogan) — `math`, `random`,
 `argparse` (which gives the course's bigger plays their `--flags`) —
@@ -339,11 +373,11 @@ That dict of functions is a **dispatch table** — one call site,
 many behaviours, selected by a key. Chapter 4's toy CPU does this
 job with a chain of `if`/`elif` — turning it into a dispatch dict
 is a lovely exercise once you've met it — and chapter 6 builds the
-same table from raw function
-addresses (`int (*op)(int, int)` — Python's `plus = add` with the
-safety off). And handing a function *to* a function is the
-**callback**: `sorted(words, key=len)` hands `sorted` your notion
-of what matters, exactly as chapter 6 hands `qsort` a comparator.
+same table from raw function addresses (`int (*op)(int, int)` —
+Python's `plus = add` with the safety off). And handing a function
+*to* a function is the **callback**: `sorted(words, key=len)` hands
+`sorted` your notion of what matters, exactly as chapter 6 hands
+`qsort` a comparator.
 (`lambda w: w[-1]` is just a def too small to deserve a name.)
 
 Function arguments follow the label rule too, and it settles a
@@ -354,11 +388,30 @@ parameter name, as a new label, onto the argument object. So:
 **mutation inside the function is visible outside; rebinding never
 is.** `grow(lst)` doing `lst.append(4)` changes your list;
 `replace(lst)` doing `lst = [9]` just moves a local label.
-`play/functions.py` runs both, then springs the one genuine trap in
-the chapter: a default value like `def register(name, roster=[])`
+`play/functions.py` runs both, then springs the chapter's other
+booby trap: a default value like `def register(name, roster=[])`
 is built *once*, at `def` time, and shared by every call that omits
 it — the roster remembers. The idiom that fixes it (`roster=None`,
 make the fresh list inside) is in the same act.
+
+One more verb a `def` can learn: swap `return` for **yield** and the
+function becomes a *generator* — it hands over one value, pauses with
+all its labels intact, and resumes from that exact spot when asked
+for the next. `for p in primes():` can therefore walk a sequence
+with no end: chapter 1 draws an unlimited supply of primes from one
+for Gödel numbering, and chapter 11's mini_gpt streams its generated
+text out of one, a character at a time. A generator expression (the
+bracketless comprehension of the everyday grammar) is the same idea
+without the ceremony.
+
+And three small marks you'll meet on later `def`s, so that none
+surprises you: a **type hint** — `def godel_number(formula: str) ->
+int:` (chapter 1's actual line) — annotates what goes in and what
+comes out, documentation the interpreter reads right past; `*args`,
+as in chapter 3's `def cost(f, *args):`, collects however many
+arguments arrive into one tuple; and `global CALLS` (the same file)
+declares that a name assigned inside a function belongs to the whole
+file — Python making an unusual choice loud.
 
 ### Classes: the sixth shape
 
@@ -385,21 +438,25 @@ ada.deposit(100)
 Three facts demystify the whole syntax. **One**: `__init__` runs at
 the object's birth, and `self` *is* the object — not magic, just the
 first argument, which the dot syntax fills in (`ada.deposit(100)` is
-literally `Account.deposit(ada, 100)`; `play/objects.py` makes both
-calls and prints the same balance). **Two**: methods whose names wear
-double underscores — **dunders** — are how your shape plugs into the
-language itself: define `__repr__` and `print` shows your object
-properly; define `__len__` and `__getitem__` and your shape speaks
-`len()`, `[]`, slices and `for`, exactly like the built-ins — because
-the built-ins are classes too, and `"abc".upper()` was a method call
-all along. **Three**: `class Savings(Account):` **inherits** — a
+literally `Account.deposit(ada, 100)`; `play/objects.py` runs one
+deposit each way, and both land in the same balance). **Two**:
+methods whose names wear double underscores — **dunders** — are how
+your shape plugs into the language itself: define `__repr__` and
+`print` shows your object properly; define `__len__` and
+`__getitem__` and your shape speaks `len()`, `[]`, slices and `for`,
+exactly like the built-ins — because the built-ins are classes too,
+and `"abc".upper()` was a method call all along.
+**Three**: `class Savings(Account):` **inherits** — a
 Savings *is* an Account, keeps every verb it doesn't rewrite, and
-adds its own.
+adds its own. When the child needs its own `__init__`, its first
+line is `super().__init__(...)` — run the parent's birth first, then
+add my part — and `play/objects.py` acts that out too.
 
 That third fact is the key that opens chapters 10 and 11. PyTorch
 ships a base class, `nn.Module`, with the training machinery built
 in; you write `class MiniGPT(nn.Module):`, fill `__init__` with your
-layers and `forward()` with your arithmetic, and inherit the rest.
+layers (its first line that same `super().__init__()`) and
+`forward()` with your arithmetic, and inherit the rest.
 When you meet it, there will be no new syntax left to learn — only
 ideas. (You'll also meet exactly one **decorator** in the course,
 `@torch.no_grad()`: a function wrapped around a function, readable as
@@ -447,7 +504,9 @@ C does the driving.
 10. `self` is the first argument; the dot fills it in.
 11. Two dunders (`__len__`, `__getitem__`) buy your class the whole
     sequence grammar.
-12. The REPL is free: when unsure, open `python3` and *ask*.
+12. A child class's `__init__` opens with `super().__init__(...)`:
+    the parent's birth runs first.
+13. The REPL is free: when unsure, open `python3` and *ask*.
 
 ## Play — five guided tours
 
@@ -486,9 +545,10 @@ Each is a sequence of printed "acts" staging the prose above live:
   balances; `self` unmasked (`acc.deposit(50)` and
   `Account.deposit(acc, 25)`, the same call); `__repr__`, `__len__`
   and `__getitem__` plugging a homemade `Sentence` into `len`, `[]`
-  and `for`; `Savings(Account)` inheriting everything and adding
-  interest — with the `nn.Module` payoff stated; and the case of
-  "everything is an object" closed with `acc.__dict__`.
+  and `for`; `Savings(Account)` opening its `__init__` with
+  `super().__init__` and inheriting the rest — with the `nn.Module`
+  payoff stated; and the case of "everything is an object" closed
+  with `acc.__dict__`.
 
 Things to try:
 
@@ -500,11 +560,11 @@ Things to try:
   same object. A peek behind the curtain, and the reason `is` on
   numbers is a bug, not a question.
 - Type `0.1 + 0.2` at the REPL. The answer
-  (`0.30000000000000004`) is your first meeting with floats —
-  binary fractions that can't quite say 1/10, the number format
-  every neural network in chapters 10-11 computes in. Corollary:
-  `0.1 + 0.2 == 0.3` is `False`; compare floats with a tolerance,
-  never `==`.
+  (`0.30000000000000004`) is the float demonstration the shapes
+  section promised — binary fractions that can't quite say 1/10, the
+  number format every neural network in chapters 10-11 computes in.
+  Corollary: `0.1 + 0.2 == 0.3` is `False`; compare floats with a
+  tolerance, never `==`.
 - A tuple is frozen — but try `t = (1, [2, 3])` then
   `t[1].append(4)`. It works! The tuple froze its *labels*, not the
   objects they're tied to. Explain it with the bridge picture and
@@ -516,9 +576,12 @@ Things to try:
 - One line, no loop: build `{word: word[::-1] for word in
   ["attention", "is", "all"]}` at the REPL — a comprehension, a
   slice and a dict shaking hands.
-- Give `objects.py`'s `Sentence` a `__contains__(self, w)` method
-  (`return w in self.words`) and watch `"you" in s` start working —
-  you've just taught the `in` operator your own shape.
+- Predict, then check: does `"you" in s` work on `objects.py`'s
+  `Sentence` as written? It already does — given `__getitem__`,
+  Python walks the sequence itself. Now teach it the direct route:
+  a `__contains__(self, w)` method (`return w in self.words`), and
+  you've told the `in` operator exactly what membership means for
+  your shape.
 - Make `Account.deposit` reject non-numbers too (`isinstance(amount,
   (int, float))` — `raise TypeError` otherwise). Safety on is a
   habit, not a feature.
