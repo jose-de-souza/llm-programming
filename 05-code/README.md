@@ -164,14 +164,15 @@ ceremony drop away:
 cd play
 
 # rung 0: raw machine code (from chapter 4)
-# (no xxd installed? chapter 4 has a two-line Python fallback)
+# (no xxd? chapter 4 has a python3 -c fallback — point it at the
+#  ../../04-computers/play/hello.hex path and name the output hello0)
 xxd -r -p ../../04-computers/play/hello.hex > hello0 && chmod +x hello0 && ./hello0
 
 # rung 1: assembly — human names for machine instructions, one-to-one
 as -o hello.o hello.s && ld -o hello1 hello.o && ./hello1
 
 # rung 2: C — the compiler chooses registers and instructions for you
-gcc -o hello2 hello.c && ./hello2
+gcc -Wall -Wextra -o hello2 hello.c && ./hello2
 
 # rung 3: LISP — garbage collection, recursion, code-as-data (1960!)
 sbcl --script hello.lisp          # sudo apt install sbcl
@@ -183,7 +184,7 @@ python3 hello.py
 Worth doing once in your life:
 
 ```bash
-gcc -S hello.c -o hello_generated.s   # see the assembly GCC writes for you
+gcc -Wall -Wextra -S hello.c -o hello_generated.s   # the assembly GCC writes for you
 objdump -d hello2 | less              # see the machine code inside the binary
 ```
 

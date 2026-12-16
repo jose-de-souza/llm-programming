@@ -123,8 +123,8 @@ tiny image, each 0 or 1) has a **weight** `wᵢ` — its say in the
 decision, positive weights voting *yes*, negative voting *no*. Compute
 the weighted sum `w₁x₁ + … + w₂₅x₂₅ + b` (the extra `b`, the **bias**,
 sets how high the bar is); if positive, output *yes*, else *no*. That's
-the whole machine. The weights are the knowledge — and they start as
-**random garbage**.
+the whole machine. The weights are the knowledge — and they start
+**knowing nothing** (zeros, in Play 2).
 
 Now training. Show it an example whose true answer you know, and apply
 one rule:
@@ -189,7 +189,7 @@ held-out data, and now you know why.
 
 And notice what happened to the word "correct." Chapter 7 would call
 one wrong answer in 200 a bug to be fixed; Play 2 ends by cranking
-the noise until its score slides — 200/200, 199, 193, 178 — and
+the noise until its score slides — 200/200, then 192, 167, 117 — and
 every one of those is reported as a *result*, not a failure. That
 redefinition —
 from **correctness** (provable, binary, chapter 2's world) to
@@ -280,6 +280,7 @@ prints the score at each setting: 200/200 holds through 6 flips,
 then slides gracefully — 192, 167, 117 — where chapter 2's
 correctness was a cliff. Degrading *gracefully* under bad input is
 the paradigm's compensation for giving up certainty.
+
 Things to try:
 
 - Add a third letter. One neuron can't do three classes — you'll need

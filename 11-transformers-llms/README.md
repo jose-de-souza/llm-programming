@@ -301,7 +301,7 @@ lines of libc-and-libm C. Five acts:
    lookups, not grammar professors — but nobody wrote any of it.)
 3. **The held-out sentence, one last time** — "i feel glad today"
    is still not in the corpus. v1's counts: 0, mute forever. v3's
-   top guess after "i feel glad": **today**, usually at 60-99%
+   top guess after "i feel glad": **today**, usually at 60-100%
    (the seed is the clock; an occasional run strays lower) — v2's
    embedding transfer is built in (the tied embeddings), and
    attention reads the whole prefix, not a 2-word window. The act

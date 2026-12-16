@@ -118,9 +118,10 @@ O(n²) of the naive swap-neighbours methods. Same answer, same
 machine; and the gap grows with n — at this chapter's measured
 ~20 ns per comparison, a million items cost quicksort about half a
 second and the naive method about three hours; at twenty million it's
-seconds against *weeks* (Play 2 lets you time exactly this). Notice the recursion: the method is *defined
-in terms of itself on smaller inputs* — chapter 5's LISP made that
-style of thought a programming language.
+seconds against *weeks* (Play 2 lets you time exactly this). Notice
+the recursion: the method is *defined in terms of itself on smaller
+inputs* — chapter 5's LISP made that style of thought a programming
+language.
 
 ### Greed that happens to be correct: Dijkstra
 
@@ -441,8 +442,9 @@ paper. Three acts, right in your terminal:
 
 1. **The race.** The transform computed from its definition (O(n²))
    against the FFT (O(n log n)) on the same 4,096 samples: printed
-   disagreement 0.000000000, hundreds of times faster (700-900× is
-   typical here) — and the gap *widens* with n. The chapter's entire thesis in one printout.
+   disagreement 0.000000000, hundreds of times faster (700-1000× on
+   a typical laptop) — and the gap *widens* with n. The chapter's
+   entire thesis in one printout.
 2. **The crossfade.** Mix the two images' spectra linearly, transform
    back… and get an ordinary pixel crossfade (the program prints the
    worst-case difference: zero). A theorem materializing: the Fourier

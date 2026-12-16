@@ -12,9 +12,8 @@ container takes *time* — a resistor (a narrow pipe) feeding a capacitor
 (a bucket) fills it at a rate set by their product, and **R × C comes
 out in seconds** (ohms × farads = seconds, honestly). A big resistor or
 a big bucket means a slow fill; that one product is the entire theory
-behind the blinker you'll build. Nothing else here needs more than
-Ohm's-law-free common sense: current flows, LEDs light, hot things are
-hot.
+behind the blinker you'll build. Little else here asks more than
+common sense: current flows, LEDs light, hot things are hot.
 
 In December 1947, Bardeen and Brattain (in Shockley's group at Bell Labs)
 made a crystal of germanium amplify a signal: the transistor. For this
