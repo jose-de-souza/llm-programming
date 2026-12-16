@@ -227,7 +227,7 @@ counts produces fresh, plausible variety — and this exact knob (how
 boldly to roll) survives all the way to chapter 11, where it's called
 *temperature*. Second, and bigger: **the program's output is now
 random on purpose.** Run it twice, get different sentences, and
-neither is a bug. Determinism — the property this book spent eight
+neither is a bug. Determinism — the property this course spent eight
 chapters building — was just traded away deliberately, which is why
 the same prompt gives a modern chatbot different answers on different
 days.
@@ -366,7 +366,7 @@ below, and its transcripts are still eerie.
 ### What would make the chatbot smarter?
 
 Talk to it for two minutes and its failures sort themselves into a
-list — and the list is the rest of this book. This bot will return,
+list — and the list is the rest of this course. This bot will return,
 upgraded, in each remaining chapter; here is the roadmap, failure by
 failure:
 
@@ -400,7 +400,7 @@ failure:
 
 Hold on to the shape of this list: *memory, meaning, scale, intent*.
 Those four words are, in order, attention, embeddings, scaling laws,
-and RLHF — the rest of the book, derived from a toy's failures.
+and RLHF — the rest of the course, derived from a toy's failures.
 
 ## The groundbreaking works
 

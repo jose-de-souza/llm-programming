@@ -88,7 +88,7 @@ lookup, and it happens in recognizable stages:
    chosen and ordered, and out comes assembly, handed to rung 1.
 
 Run `gcc -S hello.c` below and you can *read* stage 3's output. The
-heart of it, on this book's machine (yours will be near-identical):
+heart of it, on this course's machine (yours will be near-identical):
 
 ```asm
 main:

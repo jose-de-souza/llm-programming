@@ -88,7 +88,7 @@ operation. Two expressions with the same truth table are the same thing
 in logic, no matter how differently they are written — just as `2+2`
 and `2·2` are the same number.
 
-One more operation deserves a name now because the rest of the book
+One more operation deserves a name now because the rest of the course
 leans on it. **XOR** (exclusive or, `x ⊕ y`) is true when the parts
 *differ* — "one or the other but not both":
 

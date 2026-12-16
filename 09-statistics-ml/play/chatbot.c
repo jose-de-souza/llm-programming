@@ -245,7 +245,7 @@ static int find_id(const char *w)
     return -1;
 }
 
-/* Every chatbot in this book (here, chapter 10's v2, chapter 11's v3)
+/* Every chatbot in this course (here, chapter 10's v2, chapter 11's v3)
  * measures itself on the same held-out sentence, with the same ruler:
  * the average surprise -ln P(word | context), lower is better. For
  * this model P is a plain ratio of counts in the feelings chain. */

@@ -28,8 +28,8 @@ Thirty-five years later, the versatile interpreted language runs the
 AI era: PyTorch, which trains the models of chapters 10 and 11, is
 driven from Python by essentially everyone in the field.
 
-Why does the book need both Python *and* C (chapter 6)? Because they
-sit at opposite ends of the same bargain, and the book's whole method
+Why does the course need both Python *and* C (chapter 6)? Because they
+sit at opposite ends of the same bargain, and the course's whole method
 is to walk you from one end to the other. **Python hides the machine
 and checks everything**: you think in objects and names, mistakes stop
 the program loudly at the exact line, and you pay for the comfort in
@@ -45,7 +45,7 @@ One more thing to know before you start: the Python interpreter —
 the program that reads your `.py` file and makes it happen — **is
 itself a C program**. Every list you append to is C managing memory
 on your behalf; every loud `TypeError` is a check C was paid to run.
-This book's two languages aren't rivals; they're the same tower seen
+This course's two languages aren't rivals; they're the same tower seen
 from the top and from the basement, and by chapter 11 you'll have
 visited both floors of the AI era's actual workshop: Python
 orchestrates, C (and its descendant CUDA) executes.
@@ -63,7 +63,7 @@ and does anything else share it?" and Python has no mysteries left —
 only consequences, which the plays below print live. (Chapter 6 will
 hand you the opposite picture — memory as a street of numbered
 mailboxes — and the contrast between the two is the most instructive
-thing in the whole book's tooling.)
+thing in the whole course's tooling.)
 
 ## Python, explained slowly
 
@@ -82,7 +82,7 @@ Type `python3` in a terminal and you get a prompt — the REPL
 ```
 
 No files, no compiling, no main function: the shortest distance
-between a question and its answer of any tool in this book. The REPL
+between a question and its answer of any tool in this course. The REPL
 is where Python is *learned* — every claim in this chapter can be
 checked there in five seconds, and the habit of checking is worth
 more than the chapter. Two helpers live there: `help(len)` explains
@@ -138,7 +138,7 @@ control. Safety on.
 
 ### The shapes of data
 
-Five built-in shapes cover this book and most of all Python ever
+Five built-in shapes cover this course and most of all Python ever
 written. The first is an old friend behaving strangely: **int**.
 C's `int` will be a fixed row of mailboxes — 32 bits, silent
 overflow past ~2.1 billion. Python's int simply *grows*:
@@ -273,13 +273,13 @@ The price, in the same honesty: **speed**. Every `+` must first ask
 "what types are these?", every name must be looked up, every object
 carries bookkeeping. A plain Python loop typically runs tens to
 hundreds of times slower than its C twin. Why doesn't the AI
-industry care? Because of the two-language pattern this book walks
+industry care? Because of the two-language pattern this course walks
 you into: the *orchestration* — load data, build the model
 description, run the training loop — is a few thousand slow,
 readable Python decisions, while the *arithmetic* — billions of
 multiplications per second — happens inside compiled C/CUDA that
 Python merely points at. PyTorch in chapter 11 is precisely this:
-Python as the cockpit, C as the engine. When a chapter of this book
+Python as the cockpit, C as the engine. When a chapter of this course
 needs the ideas fast, it uses Python; when it needs you to *see the
 machine*, it uses C; when it needs both, Python holds the wheel and
 C does the driving.
@@ -381,7 +381,7 @@ Things to try:
   computer do your chores.
 - 🌐 Allen Downey, [*Think Python*](https://greenteapress.com/wp/think-python-3rd-edition/) —
   free online; the computer-science-minded introduction, closest in
-  spirit to this book.
+  spirit to this course.
 - 🎬 [Harvard CS50P](https://cs50.harvard.edu/python/) — Python with
   CS50's showmanship, a full course of it.
 - 🌐 [pythontutor.com](https://pythontutor.com) — paste code, watch

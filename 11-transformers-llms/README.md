@@ -223,7 +223,7 @@ open.
 ### How the industry actually trains a GPT
 
 Everything in this repository up to here fits on your laptop. The
-last honest thing this book owes you is the gap — what sits between
+last honest thing this course owes you is the gap — what sits between
 Play 1's 9,696 parameters and the assistant in your browser.
 Structurally, *nothing*: the loop is still forward, loss, backward,
 nudge, and the objective is still next-token prediction. The gap is
@@ -279,7 +279,7 @@ gcc -Wall -Wextra -O2 -o play/chatbot_v3 play/chatbot_v3.c -lm && ./play/chatbot
 
 (Every command in this chapter runs from the chapter folder.)
 
-The chatbot's final form in this book, and the end of its C lineage:
+The chatbot's final form in this course, and the end of its C lineage:
 v1 counted pairs (chapter 9), v2 learned word-vectors through a
 2-word peephole (chapter 10), v3 is a genuine decoder-only
 transformer — token + position embeddings, one attention head,
@@ -380,7 +380,7 @@ Things to try:
 
 ## Play 3 — your own model, for real
 
-The obvious frustration at this point in the book deserves to be
+The obvious frustration at this point in the course deserves to be
 said out loud: *you came all this way — can't you train your own
 model and have a USEFUL conversation with it?* The honest arithmetic
 first: a from-scratch GPT-3-class pretraining run is hundreds of

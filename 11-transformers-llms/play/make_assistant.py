@@ -24,7 +24,7 @@ What you should observe, and why it is the whole lesson:
                 them untouched) answer in user/assistant turns. You did
                 that, with ~2000 examples and one training loop.
 
-The loop below is the only loop this book has taught since chapter
+The loop below is the only loop this course has taught since chapter
 10 — forward, loss, backward, nudge — written with PyTorch doing the
 backward pass you hand-checked in chatbot_v3.c.
 

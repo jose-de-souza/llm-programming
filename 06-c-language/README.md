@@ -19,7 +19,7 @@ GPT — C, or its direct descendant C++, all the way down.
 
 Why does *this* chapter sit right before algorithms, networks and
 machine learning? Because C's defining trade is the one the rest of
-the book stands on: **C shows you the machine** (chapter 4's memory,
+the course stands on: **C shows you the machine** (chapter 4's memory,
 with almost nothing in between), gives you its full speed, and in
 exchange checks *nothing*. Every safety net is removed. Mastering C
 is learning to be your own safety net — and that precision, once

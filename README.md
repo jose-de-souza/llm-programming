@@ -37,7 +37,7 @@ PyTorch — the industry's tool — for the parts only scale can do.
 
 | # | Chapter | The breakthrough | You get to... |
 |---|---------|------------------|----------------|
-| 0 | [The Python language](00-python/) | van Rossum 1991 | learn the book's first language in an afternoon — names as sticky labels, five shapes of data, functions as values — with Python's first-ever published paper |
+| 0 | [The Python language](00-python/) | van Rossum 1991 | learn the course's first language in an afternoon — names as sticky labels, five shapes of data, functions as values — with Python's first-ever published paper |
 | 1 | [Math & formal logic](01-math-logic/) | Boole 1854, Frege 1879, Gödel 1931 | prove theorems by arithmetic on 0 and 1; encode "1+1=2" as a single integer, Gödel-style |
 | 2 | [Theory of computation](02-computation/) | Turing 1936, Shannon 1937 | watch a Turing machine do binary arithmetic with nothing but a rule table |
 | 3 | [Transistors & hardware](03-hardware/) | Shockley/Bardeen/Brattain 1947, Moore 1965 | **solder a 2-transistor LED flasher and a working NOT gate**; build an 8-bit adder out of NAND alone |

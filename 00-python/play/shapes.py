@@ -1,5 +1,5 @@
 """
-shapes.py — the five shapes of data you will use for the whole book:
+shapes.py — the five shapes of data you will use for the whole course:
 int, str, list, dict, tuple.
 
 Python ships, built in, the data structures that chapter 7 will make
@@ -113,4 +113,4 @@ if __name__ == "__main__":
     act5()
     act6()
     print("Five shapes — int, str, list, dict, tuple — cover ninety percent")
-    print("of all Python ever written, including every line in this book.")
+    print("of all Python ever written, including every line in this course.")

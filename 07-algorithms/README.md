@@ -24,7 +24,7 @@ nostalgia: data structures are *arrangements of memory*, and C is the
 language where memory is visible — every `malloc` is a plot of chapter
 4's numbered cells, every pointer is an address you can print. Python
 would hide exactly the thing this chapter is about. (From here to the
-end of the book, everything that is not modern AI stays in C; the
+end of the course, everything that is not modern AI stays in C; the
 neural chapters 10-11 return to Python, the field's de facto
 language.) (It's also the chapter where you'll feel why the FAANG
 companies interview the way they do — an essay on that below.)
@@ -258,7 +258,7 @@ with n multiplications. Halving, log n levels, n work per level:
 **O(n log n)**. For a million samples that is the difference between
 a million-times-a-million and twenty-million — the difference between
 digital signal processing being a lecture-hall curiosity and being
-*inside every device you own*. (It also matters to this book's
+*inside every device you own*. (It also matters to this course's
 destination: the same "change representation until the problem gets
 easy" instinct is what chapter 10's networks automate, and GPU
 libraries lean on FFTs to make convolution cheap.)
@@ -377,7 +377,7 @@ out in **years**; Quicksort does it in under a minute. Things to try:
 - Graduation exercise: re-implement chapter 4's `toy_cpu.py` in C —
   you now know everything it needs (an array for memory, a loop for
   fetch-decode-execute), and the machine simulating itself one
-  language-level down is this book's whole plot in one program.
+  language-level down is this course's whole plot in one program.
 
 ### Play 3 — shortest paths, like a GPS
 

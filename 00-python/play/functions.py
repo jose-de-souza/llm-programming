@@ -2,7 +2,7 @@
 functions.py — functions are values: label them, store them, pass
 them, choose them at runtime.
 
-This is the chapter-0 preview of two ideas the book keeps returning
+This is the chapter-0 preview of two ideas the course keeps returning
 to: the dispatch table (chapter 4's toy CPU, chapter 6's function
 pointers) and the callback (chapter 6's qsort comparator). Python
 makes both almost invisible — which is why it pays to see them here
