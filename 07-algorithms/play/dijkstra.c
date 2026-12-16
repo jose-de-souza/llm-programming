@@ -1,6 +1,6 @@
 /* dijkstra.c — shortest paths, the algorithm inside every GPS.
  *
- *   gcc -Wall -O2 -o dijkstra dijkstra.c && ./dijkstra
+ *   gcc -Wall -Wextra -O2 -o dijkstra dijkstra.c && ./dijkstra
  *   ./dijkstra Faro Braga        # one route, end to end
  *   ./dijkstra --trace           # watch the frontier settle
  *

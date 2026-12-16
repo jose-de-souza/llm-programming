@@ -140,7 +140,7 @@ example arrives — pixels `(1, 0, 1)`, true answer *yes*. The vote:
 Wrong — so every **active** input gets raised by 0.1: weights become
 `(0.1, 0, 0.1)`, bias 0.1 (pixel 2 sat out the vote and is left
 alone). Now an O-ish example, pixels `(0, 1, 1)`, true answer *no*.
-The vote: 0.1·1 + 0.1·1 + 0.1 = 0.3, positive, says *yes* — wrong the
+The vote: 0·1 + 0.1·1 + bias 0.1 = 0.2, positive, says *yes* — wrong the
 other way, so the active inputs drop by 0.1: weights `(0.1, −0.1, 0)`,
 bias 0. Read the final line slowly: pixel 1 (only ever in X) is
 positive, pixel 2 (only in O) negative — and pixel 3, which appeared
@@ -243,7 +243,7 @@ will be replaced by chapter 10's networks, but the game never changes.
 
 ```bash
 cd play
-gcc -Wall -O2 -o naive_bayes naive_bayes.c -lm && ./naive_bayes
+gcc -Wall -Wextra -O2 -o naive_bayes naive_bayes.c -lm && ./naive_bayes
 ```
 
 Six training messages, word counting, Bayes' rule — and it classifies
@@ -262,7 +262,7 @@ This exact method guarded inboxes for a decade.
 ## Play 2 — one neuron learns to read
 
 ```bash
-gcc -Wall -O2 -o perceptron perceptron.c && ./perceptron
+gcc -Wall -Wextra -O2 -o perceptron perceptron.c && ./perceptron
 ```
 
 A perceptron with 25 inputs (the pixels of a noisy 5×5 image) learns
@@ -275,11 +275,11 @@ grid they secretly are. (That stays true when 26 becomes 175 billion
 in chapter 11.) Note the exam protocol: every score is measured on
 **freshly generated noisy images the training never contained** —
 new questions, per the generalization section above. And the final
-act turns the noise dial from 2 flipped pixels to 12 and prints the
-score at each setting: 200/200 holds until ~8 flips, then slides
-gracefully — 199, 193, 178 — where chapter 2's correctness was a
-cliff. Degrading *gracefully* under bad input is the paradigm's
-compensation for giving up certainty.
+act turns the noise dial from 2 *distinct* flipped pixels to 12 and
+prints the score at each setting: 200/200 holds through 6 flips,
+then slides gracefully — 192, 167, 117 — where chapter 2's
+correctness was a cliff. Degrading *gracefully* under bad input is
+the paradigm's compensation for giving up certainty.
 Things to try:
 
 - Add a third letter. One neuron can't do three classes — you'll need
@@ -287,14 +287,23 @@ Things to try:
 - Try teaching it XOR of two inputs and watch it fail forever —
   Minsky & Papert, reproduced on your laptop.
 - Before running, predict where the degradation curve crosses 50%:
-  X and O disagree on ~16 of 25 pixels, so flipping ~8 of those
-  halves the evidence — the curve should hit coin-flip territory
-  around 12-13 flips. Extend the loop to 16 flips and check.
+  X and O disagree on 21 of 25 pixels, so flipping ~10 of those
+  erases the evidence — the curve should hit coin-flip territory
+  around 13 flips. Extend the loop to 16 flips and check — and watch
+  it keep falling *below* 50%: at 16 flips you haven't confused the
+  letter, you've mostly *drawn the other one*, and the neuron is
+  confidently, correctly reading your accidental forgery.
+- `noisy()` insists on *distinct* pixels (the `do…while`). Remove
+  that care — flip with replacement — and re-run: the whole curve
+  flattens, because duplicate picks un-flip each other and "12
+  flipped" quietly becomes ~8. A measurement that mislabels its own
+  x-axis is the first bug of experimental science, reproduced in
+  two lines.
 
 ## Play 3 — 1913: a counting machine babbles
 
 ```bash
-gcc -Wall -O2 -o markov_babble markov_babble.c && ./markov_babble
+gcc -Wall -Wextra -O2 -o markov_babble markov_babble.c && ./markov_babble
 ```
 
 A word-level Markov chain trained on the opening of *Alice in
@@ -313,7 +322,7 @@ generalization section, live.
 ## Play 4 — the chatbot: this whole chapter, talking
 
 ```bash
-gcc -Wall -O2 -o chatbot chatbot.c -lm && ./chatbot
+gcc -Wall -Wextra -O2 -o chatbot chatbot.c -lm && ./chatbot
 ```
 
 A chatbot in ~350 lines of pure C, no libraries, built from nothing

@@ -29,8 +29,8 @@ dl 02-computation/shannon/shannon-1938-symbolic-analysis-relay-switching.pdf \
 dl 03-hardware/moore/moore-1965-cramming-more-components.pdf \
    "https://www.cs.utexas.edu/~fussell/courses/cs352h/papers/moore.pdf"
 
-# 4 — computers  (the two HTML sources are kept as rendered PDFs in git;
-#     originals: fourmilab.ch/babbage/sketch.html, w3.org/History/1989/proposal.html)
+# 4 — computers  (the Lovelace 1843 source is HTML, kept as a rendered PDF in git;
+#     original: fourmilab.ch/babbage/sketch.html)
 dl 04-computers/von-neumann/von-neumann-1945-first-draft-edvac.pdf \
    "https://web.mit.edu/STS.035/www/PDFs/edvac.pdf"
 dl 04-computers/shannon/shannon-1948-mathematical-theory-of-communication.pdf \
@@ -59,7 +59,10 @@ dl 07-algorithms/cooley-tukey/cooley-tukey-1965-machine-calculation-of-complex-f
 dl 08-internet/brin-page/brin-page-1998-anatomy-of-a-search-engine.pdf \
    "https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf"
 
-# 8 note — Cerf & Kahn 1974 (TCP/IP): IEEE paywall, link-only in the README
+# 8 note — Cerf & Kahn 1974 (TCP/IP): IEEE paywall, link-only in the README.
+#     Berners-Lee 1989 is an HTML source, kept as a rendered PDF in git;
+#     original: w3.org/History/1989/proposal.html
+
 # 9 — statistics & ML
 dl 09-statistics-ml/bayes/bayes-1763-essay-doctrine-of-chances.pdf \
    "https://www.york.ac.uk/depts/maths/histstat/essay.pdf"

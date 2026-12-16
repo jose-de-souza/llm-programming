@@ -1,4 +1,4 @@
-[Index](../README.md) | Next: [01 Math & Logic](../01-math-logic/README.md)
+[Index](../README.md) | Next: [01 Math & Formal Logic](../01-math-logic/README.md)
 
 # Chapter 0 — The Python language: power with the safety on
 
@@ -86,7 +86,9 @@ between a question and its answer of any tool in this book. The REPL
 is where Python is *learned* — every claim in this chapter can be
 checked there in five seconds, and the habit of checking is worth
 more than the chapter. Two helpers live there: `help(len)` explains
-anything, and `dir("abc")` lists everything a string can do. A `.py`
+anything, and `dir("abc")` lists everything a string can do. (When
+you're done, `exit()` — or Ctrl-D — hands the terminal back; everyone
+gets trapped in their first REPL once.) A `.py`
 file is nothing more than the same statements saved for replay:
 `python3 names.py` runs them top to bottom.
 
@@ -206,8 +208,8 @@ on an observation that still holds: readers parse programs by their
 layout anyway, so the layout may as well be the truth. The practical
 rules are two: pick one indent (four spaces is the universal
 convention) and never mix tabs with spaces. In exchange, every piece
-of Python you'll ever read — including every play in chapters 1-5 —
-is shaped the same way.
+of Python you'll ever read — including every Python play in
+chapters 1-5 — is shaped the same way.
 
 The rest of the control vocabulary reads almost as English, so a
 glance is enough: `for item in items:` walks any collection
@@ -224,6 +226,8 @@ applies to *code*:
 
 ```python
 def add(a, b): return a + b
+def sub(a, b): return a - b
+def mul(a, b): return a * b
 
 plus = add          # second label on the same function
 plus(7, 5)          # 12
@@ -233,8 +237,10 @@ ops["+"](7, 5)      # 12 — code chosen by data, at runtime
 ```
 
 That dict of functions is a **dispatch table** — one call site,
-many behaviours, selected by a key. Chapter 4's toy CPU picks
-opcodes this way; chapter 6 builds the same table from raw function
+many behaviours, selected by a key. Chapter 4's toy CPU does this
+job with a chain of `if`/`elif` — turning it into a dispatch dict
+is a lovely exercise once you've met it — and chapter 6 builds the
+same table from raw function
 addresses (`int (*op)(int, int)` — Python's `plus = add` with the
 safety off). And handing a function *to* a function is the
 **callback**: `sorted(words, key=len)` hands `sorted` your notion

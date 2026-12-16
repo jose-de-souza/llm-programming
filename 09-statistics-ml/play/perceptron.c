@@ -1,12 +1,12 @@
 /* perceptron.c — Rosenblatt's perceptron (1958), learning to read letters.
  *
- *   gcc -Wall -O2 -o perceptron perceptron.c && ./perceptron
+ *   gcc -Wall -Wextra -O2 -o perceptron perceptron.c && ./perceptron
  *
  * A perceptron is one artificial neuron: multiply each input by a
  * weight, add them up, fire if the total crosses a threshold. The
  * LEARNING rule is the historic part: when it misfires, nudge every
  * weight toward the right answer. Below it learns to tell X from O in
- * noisy 5x5 images. The weights start random; the knowledge ends up
+ * noisy 5x5 images. The weights start at zero; the knowledge ends up
  * IN the weights — nobody programs the rule.
  *
  * In C the model's true size is undisguisable: the entire "brain" is
@@ -30,11 +30,15 @@ static void to_pixels(const char **shape, int *out) {
             out[5 * r + c] = shape[r][c] == '#';
 }
 
-/* a fresh "photo" of the letter: a few random pixels flipped */
+/* a fresh "photo" of the letter: `flips` DISTINCT pixels flipped.
+ * (Distinct matters: picking with replacement lets a pixel flip
+ * back, so "12 flipped" would really mean about 8 — and the noise
+ * experiment below would quietly lie about its own x-axis.)       */
 static void noisy(const int *src, int *dst, int flips) {
     for (int i = 0; i < PIX; i++) dst[i] = src[i];
     for (int f = 0; f < flips; f++) {
-        int i = rand() % PIX;
+        int i;
+        do { i = rand() % PIX; } while (dst[i] != src[i]);
         dst[i] = 1 - dst[i];
     }
 }

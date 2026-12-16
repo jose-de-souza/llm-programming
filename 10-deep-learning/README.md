@@ -13,7 +13,7 @@ McCulloch & Pitts had modelled neurons as logic gates back in **1943** —
 before ENIAC — closing the loop to chapters 1-3. After 1986 the field
 simmered until three ingredients aligned in 2012: big labelled data
 (ImageNet), GPUs (gaming hardware moonlighting as matrix multipliers), and
-convolutional networks (LeCun, 1989). AlexNet halved the error rate of
+convolutional networks (LeCun, 1989). AlexNet cut nearly in half the error rate of
 everything before it, and the deep learning era began. Language joined in
 2003 (Bengio's neural language model) and 2013 (word2vec: words as vectors,
 where `king − man + woman ≈ queen`).
@@ -284,12 +284,14 @@ lesson chapter 11 takes to its conclusion.
 ## Play 3 — chatbot v2: the same bot, now with a brain (pure C)
 
 ```bash
-gcc -Wall -O2 -o chatbot_v2 chatbot_v2.c -lm && ./chatbot_v2
+gcc -Wall -Wextra -O2 -o chatbot_v2 chatbot_v2.c -lm && ./chatbot_v2
 ```
 
 Chapter 9's chatbot, rebuilt on this chapter: 6,247 parameters of
 pure C — an embedding table (every word is 12 learned numbers), one
-hidden layer, softmax over the vocabulary, trained by the same
+hidden layer, **softmax** over the vocabulary (exponentiate every
+score, divide by their sum: any list of numbers becomes honest
+probabilities that add to 1), trained by the same
 forward-loss-backward-nudge loop as Play 1, in seconds. Four acts:
 
 1. **Training** — watch the loss descend from the random-guessing
@@ -304,7 +306,11 @@ forward-loss-backward-nudge loop as Play 1, in seconds. Four acts:
    omits "i feel glad today". Count of `glad → today` in chapter 9's
    table: **0, mute forever**. This model: **P(today | feel glad) =
    99%** (the training seed is fixed, so your run prints the same),
-   transferred through the neighbourhood of "happy" and "sad".
+   transferred through the neighbourhood of "happy" and "sad" — and
+   the act measures that neighbourhood directly: cosine(glad, happy)
+   and cosine(glad, sad) print positive, cosine(glad, brain) strongly
+   negative. The pull is diffuse (the top-3 list in act 2 may not
+   show it) but real.
    One printed line, and it's the entire reason deep learning ate
    the counting era. The act closes with the **yardstick** chapter
    9's bot laid down: average surprise on the whole held-out

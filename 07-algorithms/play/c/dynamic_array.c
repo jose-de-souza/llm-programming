@@ -1,6 +1,6 @@
 /* dynamic_array.c — the structure behind Python's list and C++'s vector.
  *
- *   gcc -Wall -O2 -o dynamic_array dynamic_array.c && ./dynamic_array
+ *   gcc -Wall -Wextra -O2 -o dynamic_array dynamic_array.c && ./dynamic_array
  *
  * An array is the fastest structure there is: element i lives at
  * address (start + i*size), one multiplication away — O(1), and the

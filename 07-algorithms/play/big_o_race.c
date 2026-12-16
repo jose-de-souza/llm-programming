@@ -1,6 +1,6 @@
 /* big_o_race.c — feel big-O with a stopwatch and a step counter.
  *
- *   gcc -Wall -O2 -o big_o_race big_o_race.c && ./big_o_race
+ *   gcc -Wall -Wextra -O2 -o big_o_race big_o_race.c && ./big_o_race
  *
  * Two races, pure C:
  *

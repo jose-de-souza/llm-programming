@@ -203,15 +203,17 @@ python3 play/turing_machine.py          # watch it compute 11 + 1 = 12 in binary
 python3 play/turing_machine.py 111111   # bring your own number
 ```
 
-The script now runs three acts:
+The script runs three acts:
 
 - **Act 1** — `INCREMENT` computing 11 + 1 = 12, every step and head
   position printed (the trace from the prose, live).
 - **Act 2** — a *different* rule table, `PARITY` (stamps `E` or `O`
   on the tape for an even/odd count of 1s), pushed through the
-  **unchanged** `run()`. One mechanism, two machines: that's the
-  universal-machine idea, and the moment software separates from
-  hardware.
+  **unchanged** `run()`. One mechanism, two machines: the moment
+  software separates from hardware. (To be precise: `run()` plays
+  U's part from *outside* the model; Turing's bombshell was that one
+  fixed rule table *inside* the model can do `run()`'s job, reading
+  the other machine's table off the tape.)
 - **Act 3** — the `LOOPER` table, which provably never halts, run
   with a 1000-step budget. The budget gives up; it does not *decide*.
   The gap between "gave up" and "knows" is the halting problem, made

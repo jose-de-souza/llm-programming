@@ -167,7 +167,8 @@ Things to try:
 
 - Change the message (fix the length byte `0e` in `mov edx` and *both*
   size fields at offsets 0x60 and 0x68 — filesz and memsz; miss the
-  second and Linux refuses to exec — or just make the message the same
+  second and the kernel kills the program before it can print a thing:
+  a segfault with no output — or just make the message the same
   length).
 - Change the exit code and check it: `./hello; echo $?`
 - Corrupt one opcode byte and run it — meet your first segfault, raw.
@@ -186,9 +187,9 @@ sits in memory as 410 and `STORE 90` as 190. Decoding is one
 `divmod`. Here are the first cycles of the trace, read aloud:
 
 ```
-cycle 1  pc= 0  [410] LOADI 10   acc=  0  counter= 0  sum= 0
-cycle 2  pc= 1  [190] STORE 90   acc= 10  counter= 0  sum= 0
-cycle 3  pc= 2  [400] LOADI  0   acc= 10  counter=10  sum= 0
+cycle   1  pc= 0  [410] LOADI  10   acc=   0  counter=  0 sum=   0
+cycle   2  pc= 1  [190] STORE  90   acc=  10  counter=  0 sum=   0
+cycle   3  pc= 2  [400] LOADI   0   acc=  10  counter= 10 sum=   0
 ```
 
 Cycle 1: the cell at address 0 holds 410; split it — opcode 4
@@ -238,8 +239,9 @@ Things to try:
   (1843)** —
   [lovelace/lovelace-1843-notes-on-analytical-engine.pdf](lovelace/lovelace-1843-notes-on-analytical-engine.pdf).
   Note G contains what is usually called the first published program, and
-  her remark that such an engine "might compose elaborate pieces of music"
-  — the first prediction of chapter 11, made 180 years early.
+  her remark that such an engine "might compose elaborate and scientific
+  pieces of music" — the first prediction of chapter 11, made 180 years
+  early.
 - **Shannon, "A Mathematical Theory of Communication" (1948)** —
   [shannon/shannon-1948-mathematical-theory-of-communication.pdf](shannon/shannon-1948-mathematical-theory-of-communication.pdf).
   Defines the bit, channel capacity — and, in section 3, models English

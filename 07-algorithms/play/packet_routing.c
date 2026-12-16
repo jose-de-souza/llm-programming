@@ -1,6 +1,6 @@
 /* packet_routing.c — how a packet crosses the internet.
  *
- *   gcc -Wall -O2 -o packet_routing packet_routing.c && ./packet_routing
+ *   gcc -Wall -Wextra -O2 -o packet_routing packet_routing.c && ./packet_routing
  *   ./packet_routing --trace      # watch the tables converge
  *
  * Nine routers, each knowing ONLY its own cables — nobody has a map.
@@ -95,17 +95,17 @@ int main(int argc, char **argv) {
 
     build_network();
     int rounds = converge();
-    printf("act 1 — %d routers converged after %d rounds of gossip\n", N, rounds);
+    printf("=== Act 1: %d routers converged after %d rounds of gossip ===\n", N, rounds);
     printf("        (no router ever saw the whole map)\n");
     printf("\nrouter A's table:  dest  cost  next-hop\n");
     for (int d = 0; d < N; d++)
         printf("                    %c    %4d     %c\n",
                'A' + d, cost[0][d], 'A' + hop[0][d]);
 
-    printf("\nact 2 — forwarding: one local lookup per hop");
+    printf("\n=== Act 2: forwarding — one local lookup per hop ===");
     send_packet(0, 8);                         /* A -> I */
 
-    printf("\nact 3 — the H-I cable is cut; the network heals itself\n");
+    printf("\n=== Act 3: the H-I cable is cut; the network heals itself ===\n");
     link_cost['H' - 'A']['I' - 'A'] = link_cost['I' - 'A']['H' - 'A'] = 0;
     /* honest note: converge() rebuilds every table from scratch,
      * which sidesteps distance-vector's famous failure mode. Real

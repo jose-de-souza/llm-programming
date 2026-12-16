@@ -1,6 +1,6 @@
 /* crawler.c — a real web crawler in pure C: sockets, HTTP, BFS.
  *
- *   gcc -Wall -O2 -o crawler crawler.c && ./crawler
+ *   gcc -Wall -Wextra -O2 -o crawler crawler.c && ./crawler
  *
  * Nothing but libc and the operating system's own system calls
  * (socket, connect, read, write — the same syscall story as
@@ -238,8 +238,8 @@ int main(void) {
         }
     }
 
-    printf("\ncrawled %d of %d pages; respected robots.txt %d times\n",
-           crawled, n_site - 1, skipped);
+    printf("\ncrawled %d of %d pages; respected robots.txt %d time%s\n",
+           crawled, n_site - 1, skipped, skipped == 1 ? "" : "s");
     printf("never found:");
     for (int i = 0; i < n_site; i++)
         if (strstr(site_path[i], ".html") && !strstr(site_path[i], "private")

@@ -1,6 +1,6 @@
 /* pointers.c — the idea that makes C *C*: addresses are just values.
  *
- *   gcc -Wall -O2 -o pointers pointers.c && ./pointers
+ *   gcc -Wall -Wextra -O2 -o pointers pointers.c && ./pointers
  *
  * Chapter 4 showed memory as one long street of numbered cells. A
  * pointer is nothing more than one of those numbers, stored in a
@@ -28,7 +28,7 @@ int main(void) {
     int x = 42;
     int *p = &x;                      /* p now holds x's address    */
 
-    printf("act 1 — the two operators\n");
+    printf("=== Act 1: the two operators ===\n");
     printf("  x  = %d, and it lives at address %p\n", x, (void *)&x);
     printf("  p  = %p   (the same number, stored in a variable)\n", (void *)p);
     printf("  *p = %d   (knock on that door: there's x)\n", *p);
@@ -41,7 +41,7 @@ int main(void) {
     int  *ip = nums;
     char *cp = text;
 
-    printf("act 2 — arithmetic in units of 'one of what I point at'\n");
+    printf("=== Act 2: arithmetic in units of 'one of what I point at' ===\n");
     printf("  ip   = %p   cp   = %p\n", (void *)ip, (void *)cp);
     printf("  ip+1 = %p   cp+1 = %p\n", (void *)(ip + 1), (void *)(cp + 1));
     printf("  +1 moved ip by %zu bytes (an int) but cp by %zu byte (a char).\n",
@@ -49,7 +49,7 @@ int main(void) {
     printf("  The compiler scales every step by sizeof(*pointer).\n\n");
 
     /* --- act 3: a[i] IS *(a + i) --------------------------------- */
-    printf("act 3 — the array secret\n");
+    printf("=== Act 3: the array secret ===\n");
     printf("  nums[2]    = %d\n", nums[2]);
     printf("  *(nums+2)  = %d   (identical: a[i] is defined as *(a+i))\n",
            *(nums + 2));
@@ -58,14 +58,14 @@ int main(void) {
            2[nums]);
 
     /* --- act 4: walking an array by pointer ---------------------- */
-    printf("act 4 — the idiomatic walk\n  ");
+    printf("=== Act 4: the idiomatic walk ===\n  ");
     for (int *q = nums; q < nums + 4; q++)   /* classic C: march a pointer */
         printf("%d ", *q);
     printf("\n  (no index variable at all: the pointer IS the position)\n\n");
 
     /* --- act 5: strings are pointers to their first letter ------- */
     const char *s = "hello";
-    printf("act 5 — a string is a char pointer\n");
+    printf("=== Act 5: a string is a char pointer ===\n");
     printf("  s     = \"%s\", starting at %p\n", s, (const void *)s);
     printf("  s+1   = \"%s\"  (point one letter later: a new 'string')\n", s + 1);
     printf("  *s    = '%c'   (dereference: just the first char)\n\n", *s);
@@ -73,7 +73,8 @@ int main(void) {
     /* --- act 6: why functions take pointers ---------------------- */
     int a = 1, b = 2;
     swap(&a, &b);
-    printf("act 6 — swap(&a, &b): a=%d b=%d\n", a, b);
+    printf("=== Act 6: why functions take pointers ===\n");
+    printf("  swap(&a, &b): a=%d b=%d\n", a, b);
     printf("  swap received the ADDRESSES, so it could reach back into\n"
            "  main's variables. Without the &, it would have swapped\n"
            "  private copies and main would never know.\n");

@@ -373,10 +373,10 @@ The habits, collected — tape this next to your keyboard:
 
 ```bash
 cd play
-gcc -Wall -O2 -o pointers pointers.c && ./pointers
-gcc -Wall -O2 -o structs  structs.c  && ./structs
-gcc -Wall -O2 -o memory   memory.c   && ./memory
-gcc -Wall -O2 -o bounds   bounds.c   && ./bounds
+gcc -Wall -Wextra -O2 -o pointers pointers.c && ./pointers
+gcc -Wall -Wextra -O2 -o structs  structs.c  && ./structs
+gcc -Wall -Wextra -O2 -o memory   memory.c   && ./memory
+gcc -Wall -Wextra -O2 -o bounds   bounds.c   && ./bounds
 ```
 
 Each program is a sequence of small "acts" that print what the prose
@@ -404,7 +404,11 @@ above described — with the real addresses from *your* machine's run:
 Things to try:
 
 - In `bounds.c`, change `name[8]` to `name[16]` and re-run — why is
-  the balance safe now? Then try a 20-letter visitor.
+  the balance safe now? Then try a 20-letter visitor — but grow the
+  source buffer too (`char visitor[32]`), or the experiment lies to
+  you: a 20-letter initializer in a 16-box array is truncated with
+  no `\0`, and you're debugging a different bug than the one you
+  meant to study.
 - In `pointers.c`, add an act: two pointers into the same array,
   subtracted (`q - p`) — C answers in *elements*, not bytes.
 - In `structs.c`, add a `char tag;` field between `x` and `y` and

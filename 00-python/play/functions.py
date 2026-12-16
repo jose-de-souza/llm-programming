@@ -42,8 +42,8 @@ def act2():
         print(f"  ops[{sym!r}](7, 5) = {ops[sym](7, 5)}")
     print()
     print("  One call site, three behaviours, decided by data at runtime.")
-    print("  Chapter 4's toy CPU picks opcodes this way; chapter 6 builds the")
-    print("  same table out of raw function addresses. Same idea, three rungs.\n")
+    print("  Chapter 4's toy CPU does this job with if/elif; chapter 6 builds")
+    print("  the table out of raw function addresses. Same idea, three rungs.\n")
 
 
 def act3():
@@ -83,7 +83,8 @@ def act4():
     def register_fixed(name, roster=None):
         if roster is None:
             roster = []
-        return roster + [name]
+        roster.append(name)
+        return roster
 
     print(f"  The default [] is created once, when def runs — every call that")
     print(f"  omits roster shares that one list. The idiom that fixes it:")

@@ -13,7 +13,7 @@ invented Quicksort (1961) and with it the industry's favorite trick,
 divide and conquer. Cooley & Tukey published the fast Fourier transform
 (1965) — by many measures the most consequential algorithm of the
 century, hiding inside every JPEG, MP3, phone call and WiFi packet.
-And Knuth began *The Art of Computer Programming* (1968), the book
+And Knuth began *The Art of Computer Programming* (vol. 1, 1968), the book
 that made "analysis of algorithms" a science with theorems instead of
 folklore.
 
@@ -25,7 +25,8 @@ language where memory is visible — every `malloc` is a plot of chapter
 4's numbered cells, every pointer is an address you can print. Python
 would hide exactly the thing this chapter is about. (From here to the
 end of the book, everything that is not modern AI stays in C; the
-neural chapters 10-11 return to Python, the field's de facto language.) (It's also the chapter where you'll feel why the FAANG
+neural chapters 10-11 return to Python, the field's de facto
+language.) (It's also the chapter where you'll feel why the FAANG
 companies interview the way they do — an essay on that below.)
 
 ### The high-school bridge
@@ -319,10 +320,10 @@ Everything compiles with plain `gcc`, no libraries to install
 
 ```bash
 cd play/c
-gcc -Wall -O2 -o dynamic_array dynamic_array.c && ./dynamic_array
-gcc -Wall -O2 -o linked_list   linked_list.c   && ./linked_list
-gcc -Wall -O2 -o hash_table    hash_table.c    && ./hash_table
-gcc -Wall -O2 -o binary_tree   binary_tree.c   && ./binary_tree
+gcc -Wall -Wextra -O2 -o dynamic_array dynamic_array.c && ./dynamic_array
+gcc -Wall -Wextra -O2 -o linked_list   linked_list.c   && ./linked_list
+gcc -Wall -Wextra -O2 -o hash_table    hash_table.c    && ./hash_table
+gcc -Wall -Wextra -O2 -o binary_tree   binary_tree.c   && ./binary_tree
 ```
 
 Four structures, four short heavily-commented files, each printing the
@@ -343,9 +344,9 @@ experiment that proves its character:
   and then the same values inserted *in order* collapse the tree into
   a 15-deep stick: the balance lesson every database learned.
 
-Change things. Make the hash function *actually* bad — `return
+Things to try: make the hash function *actually* bad — `return
 strlen(s);` — and watch the 12 cities clump into the few buckets
-that short names reach, chains growing to 4 and 5. (A subtler
+that short names reach, chains growing to 3 and 4. (A subtler
 experiment: change `h*33` to `h*3` and almost nothing happens — and
 the reason is sobering: with 8 buckets, `mod 8` keeps only the last
 3 bits, and ×33 ≡ ×1 (mod 8), so the celebrated multiplier was
@@ -358,7 +359,7 @@ input bit reach the bits the modulo keeps.)
 
 ```bash
 cd play
-gcc -Wall -O2 -o big_o_race big_o_race.c && ./big_o_race
+gcc -Wall -Wextra -O2 -o big_o_race big_o_race.c && ./big_o_race
 ```
 
 Linear vs binary search with live step counters (10,000,000 items:
@@ -380,7 +381,7 @@ out in **years**; Quicksort does it in under a minute. Things to try:
 ### Play 3 — shortest paths, like a GPS
 
 ```bash
-gcc -Wall -O2 -o dijkstra dijkstra.c && ./dijkstra
+gcc -Wall -Wextra -O2 -o dijkstra dijkstra.c && ./dijkstra
 ./dijkstra Faro Braga      # one route, end to end
 ./dijkstra --trace         # watch the frontier settle
 ```
@@ -393,7 +394,7 @@ motorway in `build_map()`, delete Porto, watch everything reroute.
 ### Play 4 — a real web crawler, on sockets
 
 ```bash
-gcc -Wall -O2 -o crawler crawler.c && ./crawler
+gcc -Wall -Wextra -O2 -o crawler crawler.c && ./crawler
 ```
 
 The program forks: the child becomes a tiny web server (30 generated
@@ -415,7 +416,7 @@ attack.)
 ### Play 5 — packet routing: Dijkstra without a map
 
 ```bash
-gcc -Wall -O2 -o packet_routing packet_routing.c && ./packet_routing
+gcc -Wall -Wextra -O2 -o packet_routing packet_routing.c && ./packet_routing
 ./packet_routing --trace
 ```
 
@@ -425,13 +426,13 @@ way to globally optimal routing tables (distance-vector/Bellman-Ford,
 destination and a TTL, forwarded hop by hop on purely local lookups —
 and then the cable it used **gets cut**, the tables reconverge, and
 the next packet detours. The internet's self-healing (chapter 8),
-reproduced in 150 lines. Run a real `traceroute google.com` next to
+reproduced in ~125 lines. Run a real `traceroute google.com` next to
 it and recognize everything.
 
 ### Play 6 — morph an image with the FFT
 
 ```bash
-gcc -Wall -O2 -o fft_morph fft_morph.c -lm && ./fft_morph
+gcc -Wall -Wextra -O2 -o fft_morph fft_morph.c -lm && ./fft_morph
 ```
 
 The full Cooley-Tukey FFT is **20 lines of C** in this file — the
@@ -440,8 +441,8 @@ paper. Three acts, right in your terminal:
 
 1. **The race.** The transform computed from its definition (O(n²))
    against the FFT (O(n log n)) on the same 4,096 samples: printed
-   disagreement 0.000000000, speed difference ~900× — and the gap
-   *widens* with n. The chapter's entire thesis in one printout.
+   disagreement 0.000000000, hundreds of times faster (700-900× is
+   typical here) — and the gap *widens* with n. The chapter's entire thesis in one printout.
 2. **The crossfade.** Mix the two images' spectra linearly, transform
    back… and get an ordinary pixel crossfade (the program prints the
    worst-case difference: zero). A theorem materializing: the Fourier

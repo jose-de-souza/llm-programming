@@ -70,6 +70,9 @@ def run(program, trace=False, data=None):
         word = memory[pc]            # FETCH: read a number, nothing more
         opcode, arg = divmod(word, 100)   # DECODE: split the number
         cycles += 1
+        if not 0 <= opcode < len(NAMES):
+            print(f"invalid opcode {opcode} at pc {pc} (word {word}) — halting")
+            return memory, cycles
         if trace:
             print(f"cycle {cycles:3}  pc={pc:2}  [{word:3}] {NAMES[opcode]:6}{arg:3}"
                   f"   acc={acc:4}  counter={memory[90]:3} sum={memory[91]:4}")

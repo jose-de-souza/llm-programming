@@ -1,6 +1,6 @@
 /* linked_list.c — the structure LISP is made of (chapter 5).
  *
- *   gcc -Wall -O2 -o linked_list linked_list.c && ./linked_list
+ *   gcc -Wall -Wextra -O2 -o linked_list linked_list.c && ./linked_list
  *
  * The array's opposite. Elements live WHEREVER malloc put them, and
  * each node carries the address of the next — the list's shape is

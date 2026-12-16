@@ -37,7 +37,7 @@ assistant-lora/
 
 # training artifacts
 11-transformers-llms/play/shakespeare.txt
-11-transformers-llms/play/mini_gpt.pt
+11-transformers-llms/play/mini_gpt*.pt
 10-deep-learning/play/data/
 10-deep-learning/play/animals.pt
 

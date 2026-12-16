@@ -1,6 +1,6 @@
 /* hash_table.c — O(1) lookup, the structure the modern world runs on.
  *
- *   gcc -Wall -O2 -o hash_table hash_table.c && ./hash_table
+ *   gcc -Wall -Wextra -O2 -o hash_table hash_table.c && ./hash_table
  *
  * Arrays find by POSITION in O(1); searching by KEY costs O(n) or,
  * sorted, O(log n). The hash table's heresy: COMPUTE the position

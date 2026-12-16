@@ -18,8 +18,22 @@ tuned against it. That recipe is ChatGPT, Claude, Gemini.
 The punchline of the whole repository: an LLM is not "coded." The code —
 this chapter's `mini_gpt.py`, essentially — is a few hundred lines. The
 *behavior* lives in billions of learned weights: a program (chapter 5)
-that was trained (chapter 9), not written. Lovelace's 1843 "the Engine
-might compose elaborate pieces of music" took 180 years to compile.
+that was trained (chapter 9), not written. Lovelace's 1843 prediction
+that the Engine "might compose elaborate and scientific pieces of
+music" took 180 years to compile.
+
+### The high-school bridge
+
+One piece of school math carries this whole chapter: the **dot
+product**. Multiply two lists of numbers position by position and add
+it all up — `(1,0)·(1,0) = 1`, `(1,0)·(0,1) = 0`, `(1,0)·(−1,0) = −1`.
+Notice what those three answers *mean*: same direction scores high,
+unrelated scores zero, opposite scores negative. **A dot product is a
+similarity meter.** Chapter 10 turned every word into a list of numbers
+(a vector); this chapter's one new trick, attention, is nothing but
+dot-product similarity used to decide *which earlier words to listen
+to*. If you can multiply and add, you can audit every formula here —
+and later in the chapter you will, by pencil.
 
 ## The transformer, explained
 
@@ -154,7 +168,7 @@ size, data size, or compute, on log axes, and you get **straight
 lines** across seven orders of magnitude. No plateau, no wall. The loss
 of a 10×-bigger model became *calculable in advance* — which converted
 "let's try a bigger one" from a hunch into an investment thesis, and is
-why the GPT-3 training run (thousands of GPU-years) was approved at
+why the GPT-3 training run (hundreds of GPU-years) was approved at
 all. (Hoffmann et al. 2022 corrected the recipe — most models were
 oversized and under-fed; data and parameters should grow together —
 "Chinchilla," the second-most expensive word in AI.)
@@ -210,7 +224,7 @@ open.
 
 Everything in this repository up to here fits on your laptop. The
 last honest thing this book owes you is the gap — what sits between
-Play 1's 13,000 parameters and the assistant in your browser.
+Play 1's 9,696 parameters and the assistant in your browser.
 Structurally, *nothing*: the loop is still forward, loss, backward,
 nudge, and the objective is still next-token prediction. The gap is
 engineering, and it comes in layers:
@@ -260,7 +274,7 @@ you've seen it and now want the furnace.
 ## Play 1 — chatbot v3: attention, in C you can read (1 minute)
 
 ```bash
-gcc -Wall -O2 -o play/chatbot_v3 play/chatbot_v3.c -lm && ./play/chatbot_v3
+gcc -Wall -Wextra -O2 -o play/chatbot_v3 play/chatbot_v3.c -lm && ./play/chatbot_v3
 ```
 
 (Every command in this chapter runs from the chapter folder.)
@@ -287,7 +301,8 @@ lines of libc-and-libm C. Five acts:
    lookups, not grammar professors — but nobody wrote any of it.)
 3. **The held-out sentence, one last time** — "i feel glad today"
    is still not in the corpus. v1's counts: 0, mute forever. v3's
-   top guess after "i feel glad": **today**, at 80-98% — v2's
+   top guess after "i feel glad": **today**, usually at 60-99%
+   (the seed is the clock; an occasional run strays lower) — v2's
    embedding transfer is built in (the tied embeddings), and
    attention reads the whole prefix, not a 2-word window. The act
    closes the three-chapter **yardstick**: average surprise on this
@@ -295,9 +310,10 @@ lines of libc-and-libm C. Five acts:
    live — hovering around v2's, some runs better, some worse. The
    output says so plainly, because it teaches the right lesson: on
    four words a 2-word window already sees most of what matters;
-   attention is paid for *long* dependencies (act 2's "friend"
-   consulting "you" five words back), which no fixed window reaches
-   at any training budget.
+   attention is paid for *long* dependencies — in act 2's matrix,
+   hunt for your run's strongest long-range link, a word consulting
+   another four or five back, which no fixed window reaches at any
+   training budget.
 4. **Talk to it** — and it still learns your lines as you type, now
    by Adam steps.
 
@@ -367,7 +383,7 @@ Things to try:
 The obvious frustration at this point in the book deserves to be
 said out loud: *you came all this way — can't you train your own
 model and have a USEFUL conversation with it?* The honest arithmetic
-first: a from-scratch GPT-3-class pretraining run is thousands of
+first: a from-scratch GPT-3-class pretraining run is hundreds of
 GPU-years; your laptop, running flat out, delivers about a
 GPU-decade per decade. The scaling laws you just read are not a
 pep talk — they are the bill. **But the industry doesn't pay that

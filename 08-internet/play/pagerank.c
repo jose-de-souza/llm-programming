@@ -1,6 +1,6 @@
 /* pagerank.c — PageRank on a six-page toy web (Brin & Page, 1998).
  *
- *   gcc -Wall -O2 -o pagerank pagerank.c && ./pagerank
+ *   gcc -Wall -Wextra -O2 -o pagerank pagerank.c && ./pagerank
  *
  * The idea in one sentence: a page is important if important pages
  * link to it. Imagine a "random surfer" who follows a random link 85%
@@ -85,8 +85,9 @@ int main(void) {
     srand(1998);                               /* fixed seed: same walk every run */
     for (long s = 0; s < STEPS; s++) {
         visits[here]++;
-        if (rand() % 100 < 15) {               /* bored: jump anywhere */
-            here = rand() % N;
+        if (outdeg[here] == 0 || rand() % 100 < 15) {
+            here = rand() % N;                 /* bored — or stuck on a
+                                                  dead end: jump anywhere */
         } else {                               /* follow a random link */
             int k = rand() % outdeg[here];     /* which of my links?   */
             for (int j = 0; j < N; j++)
@@ -107,7 +108,8 @@ int main(void) {
            "NO outgoing links, watch that column: its rank has nowhere\n"
            "to drain, the sum slides below 1, and every number deflates\n"
            "-- the dead-end bug real search engines patch by pretending\n"
-           "such a page links to everyone.\n");
+           "such a page links to everyone. (The surfer above already\n"
+           "wears that patch: stuck on a dead end, it jumps anywhere.)\n");
     printf("\nAdd a page, add links, re-run. Google in 1998 was this idea\n"
            "plus crawling the actual web (chapter 7's crawler.c) — the\n"
            "corpus LLMs now train on.\n");

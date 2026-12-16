@@ -90,8 +90,11 @@ if __name__ == "__main__":
     print()
     print("Pause on what just happened: the 'hardware' (run) never changed;")
     print("the rule table is data we hand it. A machine whose behaviour is")
-    print("set by a table you feed it — that is software, born in Turing's")
-    print("universal machine. Your laptop is run(); its apps are tables.\n")
+    print("set by a table you feed it — that is software. To be precise,")
+    print("run() plays the universal machine's part from OUTSIDE the model;")
+    print("Turing's bombshell was that one fixed rule table INSIDE the model")
+    print("can do run()'s job, reading the other machine's table off the")
+    print("tape. Your laptop is that trick in silicon; its apps are tables.\n")
 
     print("=== Act 3: the halting problem knocks ===\n")
     print("The LOOPER table marches right forever. Run it with a budget:\n")

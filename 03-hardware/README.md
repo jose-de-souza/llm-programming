@@ -2,6 +2,20 @@
 
 # Chapter 3 — Logic made of matter
 
+### The high-school bridge
+
+Two facts carry this whole chapter. First: a **switch you flip with a
+signal instead of a finger** can press the next switch, and switches
+that press switches can be chained into anything chapter 1 wrote in
+algebra. Second, for the soldering projects: electricity filling a
+container takes *time* — a resistor (a narrow pipe) feeding a capacitor
+(a bucket) fills it at a rate set by their product, and **R × C comes
+out in seconds** (ohms × farads = seconds, honestly). A big resistor or
+a big bucket means a slow fill; that one product is the entire theory
+behind the blinker you'll build. Nothing else here needs more than
+Ohm's-law-free common sense: current flows, LEDs light, hot things are
+hot.
+
 In December 1947, Bardeen and Brattain (in Shockley's group at Bell Labs)
 made a crystal of germanium amplify a signal: the transistor. For this
 chain what matters is the transistor as a **switch** — a current at the
@@ -179,6 +193,12 @@ Things to try:
   right — then ask what happens at 511 + 1. The wall never vanishes;
   it just moves. (Chapter 0's Python ints escape by *renting more
   bits on demand* — from C code that glues adders like yours.)
+- Beat the price list. The script builds XOR as `(a OR b) AND (a NAND b)`
+  — six NANDs. The classic minimal recipe needs **four**:
+  `n = NAND(a,b); XOR = NAND(NAND(a,n), NAND(b,n))`. Swap it in and
+  watch the whole list reprice itself: the full adder should fall from
+  19 to 15, and `add8` from 152 to 120. (Chapter 1's prover can certify
+  your four-NAND XOR is really XOR before you trust it with sums.)
 - Build a **multiplier** out of the adders. Watch the gate count
   explode — now Moore's law has a *feel*.
 - Then do it with real chips: [Nand2Tetris](https://www.nand2tetris.org/)

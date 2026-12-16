@@ -20,8 +20,8 @@ What you should observe, and why it is the whole lesson:
   chat --base   the raw base model CONTINUES your words — ask it a
                 question and it may answer, ask three more questions,
                 or drift into a forum post. It is an autocomplete.
-  chat          after your fine-tune, the SAME weights (99.8% of them
-                untouched) answer in user/assistant turns. You did
+  chat          after your fine-tune, the SAME weights (~98.6% of
+                them untouched) answer in user/assistant turns. You did
                 that, with ~2000 examples and one training loop.
 
 The loop below is the only loop this book has taught since chapter
@@ -49,7 +49,11 @@ BASE = "HuggingFaceTB/SmolLM2-135M"  # a real pretrained base model:
 #   135M parameters, trained by Hugging Face on ~2T tokens — the
 #   pretraining you are NOT paying for. Swap for SmolLM2-360M (or
 #   -1.7B with a GPU) and everything below still works, just better.
-ADAPTER_DIR = "assistant-lora"
+# anchor to this file's directory, so it works from anywhere
+# (the README says `python3 play/make_assistant.py ...` from the
+# chapter folder — a CWD-relative path would miss the adapter)
+ADAPTER_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "assistant-lora")
 MAXLEN = 256
 
 

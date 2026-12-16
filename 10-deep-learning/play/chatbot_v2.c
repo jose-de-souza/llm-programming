@@ -409,7 +409,15 @@ int main(void)
     printf("\n  P(today | feel glad) = %.0f%%\n",
            prob[word_id("today")] * 100);
     printf("\n  It transferred what it knew about \"happy\" and \"sad\"\n");
-    printf("  to \"glad\", because they became neighbours. Evidence\n");
+    printf("  to \"glad\" — the mechanism, measured directly:\n");
+    printf("    cosine(glad, happy) = %+.2f\n",
+           cosine(word_id("glad"), word_id("happy")));
+    printf("    cosine(glad, sad)   = %+.2f\n",
+           cosine(word_id("glad"), word_id("sad")));
+    printf("    cosine(glad, brain) = %+.2f   (a stranger, for scale)\n",
+           cosine(word_id("glad"), word_id("brain")));
+    printf("  The neighbourhood is diffuse (act 2's top-3 list may not\n");
+    printf("  even show it), but the pull is real and positive: evidence\n");
     printf("  flowing between similar words — generalization where\n");
     printf("  counting has a zero. This is the upgrade.\n");
 

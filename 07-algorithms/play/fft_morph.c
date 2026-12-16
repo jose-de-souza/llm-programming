@@ -1,6 +1,6 @@
 /* fft_morph.c — morph one image into another with the FFT, in pure C.
  *
- *   gcc -Wall -O2 -o fft_morph fft_morph.c -lm && ./fft_morph
+ *   gcc -Wall -Wextra -O2 -o fft_morph fft_morph.c -lm && ./fft_morph
  *
  * No libraries beyond libc and libm: the FFT itself is 20 lines below,
  * the images are generated here, and frames are written as PGM — an
@@ -238,8 +238,8 @@ int main(void) {
         }
     printf("theorem check: |spectra-mix - pixel-mix| at t=0.5: %.12f\n\n", worst);
 
-    animate(fades,  "act 2: spectra mixed linearly = a plain X->O crossfade");
-    animate(morphs, "act 3: magnitude+phase morph — the shapes actually melt");
+    animate(fades,  "Act 2: spectra mixed linearly = a plain X->O crossfade");
+    animate(morphs, "Act 3: magnitude+phase morph — the shapes actually melt");
 
     if (mkdir("morph_frames", 0755) < 0 && errno != EEXIST)
         perror("morph_frames");

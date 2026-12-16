@@ -1,6 +1,6 @@
 /* tiny_server.c — a web server in one C file: the web is simpler than it looks.
  *
- *   gcc -Wall -O2 -o tiny_server tiny_server.c && ./tiny_server
+ *   gcc -Wall -Wextra -O2 -o tiny_server tiny_server.c && ./tiny_server
  *   ./tiny_server 9090        # pick another port
  *
  * HTTP (Berners-Lee, 1989-91) is just text over a socket. Below is the
@@ -30,7 +30,7 @@ static const char *PAGE =
     "<h1>Hello from %s</h1>\n"
     "<p>This page travelled to you as plain text over a TCP socket,\n"
     "exactly as Berners-Lee designed it in 1990 — served this time by\n"
-    "90 lines of C talking straight to the operating system.</p>\n"
+    "~100 lines of C talking straight to the operating system.</p>\n"
     "<p>Try another path: <a href=\"/anything/you/like\">/anything/you/like</a></p>\n";
 
 int main(int argc, char **argv) {

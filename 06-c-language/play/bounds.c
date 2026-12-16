@@ -1,7 +1,7 @@
 /* bounds.c — why C demands precision: the machine does EXACTLY what
  * you said, even when you said something you didn't mean.
  *
- *   gcc -Wall -O2 -o bounds bounds.c && ./bounds
+ *   gcc -Wall -Wextra -O2 -o bounds bounds.c && ./bounds
  *
  * Read this one slowly; it is the chapter's core lesson.
  *
@@ -38,7 +38,7 @@ static void show(const struct account *a) {
 }
 
 int main(void) {
-    printf("act 1 — the invisible character every string carries\n\n");
+    printf("=== Act 1: the invisible character every string carries ===\n\n");
     /* "hi" looks like 2 characters. It is 3: h, i, and '\\0' — the
      * NUL terminator, a zero byte meaning "the string stops here".
      * Every string function (printf, strlen, strcpy...) just walks
@@ -51,7 +51,7 @@ int main(void) {
     printf("  RULE 1: a string of N letters needs N+1 boxes. Forgetting\n"
            "  the +1 is the most classic beginner bug in C.\n\n");
 
-    printf("act 2 — writing past the end corrupts the neighbour\n\n");
+    printf("=== Act 2: writing past the end corrupts the neighbour ===\n\n");
     struct account acc;
     memset(&acc, 0, sizeof acc);
     acc.balance = 100;
@@ -60,7 +60,7 @@ int main(void) {
     memcpy(acc.name, "alberto", 8);               /* 7 letters + \0 */
     show(&acc);
 
-    /* Build a All-letters name LONGER than 8 at runtime, then copy it
+    /* Build an all-letters name LONGER than 8 at runtime, then copy it
      * with no bounds check — the mistake this whole file exists for. */
     char visitor[16] = "maximiliano";             /* 11 letters + \0 */
     printf("\n  now copy an 11-letter name into the SAME 8 boxes,\n"
@@ -79,7 +79,7 @@ int main(void) {
            "ano"[0], "ano"[1], "ano"[2], 0,
            (unsigned)acc.balance, acc.balance);
 
-    printf("act 3 — the two habits that make it impossible\n\n");
+    printf("=== Act 3: the two habits that make it impossible ===\n\n");
     struct account safe;
     memset(&safe, 0, sizeof safe);
     safe.balance = 100;
@@ -104,7 +104,7 @@ int main(void) {
     printf("why this one lesson carries so much history: a program's\n"
            "control information (chapter 4: return addresses, pointers)\n"
            "lives in the same memory as its data. For decades, overflow\n"
-           "bugs like act 2 let carefully-chosen input overwrite that\n"
+           "bugs like Act 2 let carefully-chosen input overwrite that\n"
            "control information — the mechanism behind the 1988 Morris\n"
            "worm and a large share of all security failures since.\n"
            "Studies at Microsoft and Google attribute ~70%% of their\n"

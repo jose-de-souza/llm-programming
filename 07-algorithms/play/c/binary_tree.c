@@ -1,6 +1,6 @@
 /* binary_tree.c — binary search, frozen into a shape.
  *
- *   gcc -Wall -O2 -o binary_tree binary_tree.c && ./binary_tree
+ *   gcc -Wall -Wextra -O2 -o binary_tree binary_tree.c && ./binary_tree
  *
  * A binary search tree is what you get if binary search's "go left or
  * right of the middle" stops being a calculation and becomes the

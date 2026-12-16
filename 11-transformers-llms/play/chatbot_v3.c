@@ -624,6 +624,7 @@ int main(void)
         forward_seq(t, n + 1);
         printf("  Reading \"you make me glad my friend\" — each row:\n");
         printf("  how much that word listened to each earlier word\n");
+        printf("  (and to itself: the diagonal)\n");
         printf("  when predicting its successor:\n\n          ");
         for (int j = 0; j <= n; j++)
             printf(" %6.6s", j == 0 ? "<s>" : vocab[t[j]]);
@@ -682,9 +683,10 @@ int main(void)
         printf("  window already sees most of what matters, so v3 only\n");
         printf("  hovers around v2 here — some runs beat it, some lose\n");
         printf("  (the seed is the clock). Attention's real payoff is the\n");
-        printf("  LONG dependency — act 2's \"friend\" consulting \"you\"\n");
-        printf("  five words back — and that, no 2-word peephole can\n");
-        printf("  ever do, at any training budget.\n");
+        printf("  LONG dependency — scroll up to act 2's matrix and find\n");
+        printf("  your run's strongest long-range link, a word consulting\n");
+        printf("  one four or five back — and that, no 2-word peephole\n");
+        printf("  can ever do, at any training budget.\n");
     }
 
     printf("\n=== Act 4: talk to it ===\n\n");

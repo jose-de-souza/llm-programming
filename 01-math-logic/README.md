@@ -2,8 +2,10 @@
 
 # Chapter 1 — Math becomes mechanical
 
-> *"We ought no longer to regard Logic as a part of Philosophy; it belongs
-> to Mathematics."* — the program Boole started in 1854.
+> *"On the principle of a true classification, we ought no longer to
+> associate Logic and Metaphysics, but Logic and Mathematics."*
+> — Boole, *The Mathematical Analysis of Logic* (1847), the program his
+> 1854 *Laws of Thought* completed.
 
 ### The high-school bridge
 
@@ -269,8 +271,8 @@ Things to try:
   `x OR (x AND y) = x` and prove it. Then invent your own plausible
   lie and watch the prover name the world that kills it.
 - Build **XOR from NAND alone** and prove it equal to `(x + y) mod 2`.
-  (It can be done with four NANDs — chapter 3's adder does exactly
-  this in hardware.)
+  (Chapter 3's adder builds XOR from NANDs too, spending six; the
+  minimal recipe needs only four — finding it is the exercise.)
 - Predict, then check: the Gödel number of `SS0+SS0=SSSS0` ("2+2=4",
   13 symbols) has how many digits? Encode it and count —
   `len(str(godel_number("SS0+SS0=SSSS0")))`. The chapter claims 29.
@@ -301,7 +303,7 @@ Things to try:
 ## Going deeper
 
 - 🎬 Veritasium, [*Math's Fundamental Flaw*](https://www.youtube.com/watch?v=HeQX2HjkcNo) —
-  Hilbert, Gödel and Turing in one superb hour.
+  Hilbert, Gödel and Turing in one superb half-hour.
 - 📖 Doxiadis & Papadimitriou, *Logicomix* — the foundations crisis as a
   graphic novel; the gentlest possible on-ramp.
 - 📖 Hofstadter, *Gödel, Escher, Bach* — the classic deep dive into

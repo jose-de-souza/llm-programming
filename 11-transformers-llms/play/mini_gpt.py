@@ -159,6 +159,7 @@ def train(steps, data_file):
           f"(GPT-2 was {1558:.0f}M — same architecture)")
     opt = torch.optim.AdamW(model.parameters(), lr=3e-4)
 
+    step = start - 1   # so an immediate interrupt still saves sanely
     try:
         for step in range(start, start + steps):
             x, y = get_batch(data)
@@ -172,7 +173,6 @@ def train(steps, data_file):
                       f"(random guessing would be {math.log(len(chars)):.2f})")
     except KeyboardInterrupt:
         print("\ninterrupted — saving checkpoint")
-        step += 0
     torch.save({"model": model.state_dict(), "step": step + 1,
                 "chars": chars}, CKPT)
     print(f"saved {CKPT} at step {step + 1}. Run: python3 mini_gpt.py chat")

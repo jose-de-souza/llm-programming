@@ -1,6 +1,6 @@
 /* naive_bayes.c — Bayes' 1763 theorem doing a modern job: a spam filter.
  *
- *   gcc -Wall -O2 -o naive_bayes naive_bayes.c -lm && ./naive_bayes
+ *   gcc -Wall -Wextra -O2 -o naive_bayes naive_bayes.c -lm && ./naive_bayes
  *
  * Bayes' rule: P(spam | words) is proportional to P(words | spam) * P(spam).
  * We count word frequencies in a handful of labelled messages, then

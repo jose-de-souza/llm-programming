@@ -129,7 +129,8 @@ decade, its size created a new problem.
 
 ### PageRank: importance as probability
 
-By 1998 Google's first index held 24 million pages (the web itself was already several times larger). Keyword search alone drowns: ten
+By 1998 Google's first index held 24 million pages (the web itself was
+already several times larger). Keyword search alone drowns: ten
 thousand pages contain your words — which first? Early engines ranked by
 word frequency, which page authors promptly gamed (invisible repeated
 keywords, etc.). Brin and Page's move: stop trusting what a page *says
@@ -186,7 +187,7 @@ humanity's writing, machine-readable, in one place.
 
 ```bash
 cd play
-gcc -Wall -O2 -o tiny_server tiny_server.c && ./tiny_server
+gcc -Wall -Wextra -O2 -o tiny_server tiny_server.c && ./tiny_server
 # then visit http://localhost:8000 in a browser, and also try:
 curl -v http://localhost:8000/hello
 ```
@@ -208,7 +209,7 @@ back.
 ## Play 2 — PageRank on a web you control
 
 ```bash
-gcc -Wall -O2 -o pagerank pagerank.c && ./pagerank
+gcc -Wall -Wextra -O2 -o pagerank pagerank.c && ./pagerank
 ```
 
 A six-page "web" and the actual 1998 algorithm, twice over: first the
@@ -222,7 +223,10 @@ method and a dumb count agree, you can trust both.
 
 Things to try:
 
-- Add a page that *everyone* links to; watch it shoot to #1.
+- Add a page that *everyone* links to; watch it shoot to #1. Then add
+  a page with *no outgoing links* and watch the iteration's sum column
+  deflate (the surfer survives it: stuck, it jumps anywhere — the same
+  patch real engines apply to the algebra).
 - Build a "link farm" of pages pointing at your page — then notice your
   farm's pages have no incoming links themselves, so they have little rank
   to give. You've just rediscovered 25 years of SEO warfare.

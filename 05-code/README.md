@@ -164,6 +164,7 @@ ceremony drop away:
 cd play
 
 # rung 0: raw machine code (from chapter 4)
+# (no xxd installed? chapter 4 has a two-line Python fallback)
 xxd -r -p ../../04-computers/play/hello.hex > hello0 && chmod +x hello0 && ./hello0
 
 # rung 1: assembly — human names for machine instructions, one-to-one
@@ -194,6 +195,7 @@ In the `objdump` of `main` you will find this line:
 114c:  b8 00 00 00 00    mov $0x0,%eax
 ```
 
+(The `114c:` address may differ on your machine — hunt for the `b8`.)
 `b8` — the exact opcode you hand-wrote in chapter 4 (`b8 01 00 00
 00`, "load a constant into eax"), now emitted by the compiler, with
 0 instead of 1. The ladder's rungs really do stand on each other:
@@ -213,7 +215,8 @@ edit any list. Python has the trick; LISP has the religion.)
 
 Things to try:
 
-- `python3 -m dis play/hello.py` — Python, the "interpreted"
+- `python3 -m dis hello.py` (from inside `play/`) — Python, the
+  "interpreted"
   language, has a compiler inside: `dis` shows the **bytecode** it
   compiles to (`LOAD_NAME print`, `CALL 1`, …) — a chapter-4-style
   instruction set for a machine that doesn't exist in silicon. The
@@ -227,7 +230,7 @@ Things to try:
   a *different* machine's instructions — portability, live.
 - Count the ceremony: rung 0 took 174 hand-crafted bytes, rung 4
   takes one line. Now read the file sizes the other way and ask what
-  grew: `ls -la play/` after building everything.
+  grew: `ls -la` in `play/` after building everything.
 
 One more thing to carry forward. Every rung of this ladder — the
 assembler's lookup, the compiler's oath-bound rewrites, even LISP's
@@ -242,7 +245,8 @@ all. The ladder ends at a cliff.
 - **McCarthy, "Recursive Functions of Symbolic Expressions and Their
   Computation by Machine" (1960)** —
   [mccarthy/mccarthy-1960-recursive-functions-lisp.pdf](mccarthy/mccarthy-1960-recursive-functions-lisp.pdf).
-  Defines LISP — and on page 13 defines a LISP interpreter *in LISP*, in
+  Defines LISP — and in section 3f ("The Universal S-Function apply",
+  pages 16-17 of this copy) defines a LISP interpreter *in LISP*, in
   half a page. Alan Kay called it "the Maxwell's equations of software."
   (McCarthy also coined the term "artificial intelligence", 1955.)
 - **Backus et al., FORTRAN (1957)** and **Hopper's compilers (1952)** —
