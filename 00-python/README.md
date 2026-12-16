@@ -4,9 +4,11 @@
 
 This chapter is numbered 0 because Python counts from 0 — and because
 it comes before the story begins. Chapters 1 through 5 speak Python
-whenever they want to show you an idea without ceremony; this is where
-you learn to read and speak it yourself, so that nothing later slows
-you down. If you already write Python daily, skim the high-school
+whenever they want to show you an idea without ceremony, and chapters
+10 and 11 return to it to drive PyTorch; this is where you learn to
+read and speak it yourself — all of it that the course uses, so that
+nothing later slows you down and nothing later is left to an outside
+tutorial. If you already write Python daily, skim the high-school
 bridge below, run the plays once (at least one surprise is waiting in
 each), and move on.
 
@@ -218,6 +220,103 @@ directly (no index ceremony — and when you *do* want numbers,
 `while cond:` repeats; `def name(args):` makes a function;
 `return` hands back a value.
 
+### The everyday grammar
+
+Six small constructions carry nearly every Python file in this course;
+none is deep, all are load-bearing, and `play/everyday.py` stages each
+one. First, **f-strings** — sentences with holes in them:
+
+```python
+name = "ada"; score = 19 * 8
+f"{name} scored {score}"      # 'ada scored 152'
+f"{loss:.3f}"                 # '2.303'  — 3 decimals
+f"step {step:5}"              # 'step     7' — aligned, width 5
+```
+
+The `f` before the quote turns `{braces}` into holes; any expression
+may stand in a hole, and after a colon come width and precision.
+Every training loop in chapters 10-11 prints its progress with
+exactly this.
+
+**Slices** fetch any piece of a sequence by address: with
+`s = "transformer"`, `s[:5]` is `'trans'` (the end index is
+excluded), `s[-6:]` is `'former'` (negatives count from the end),
+`s[::2]` takes every second letter and `s[::-1]` reverses. A slice
+always *builds a new object* — which is why `a[:]` doubles as the
+explicit-copy spell of the phrasebook.
+
+**Comprehensions** fold a loop into one readable line:
+
+```python
+[n * n for n in range(6)]              # [0, 1, 4, 9, 16, 25]
+[n for n in range(10) if n % 2 == 0]   # [0, 2, 4, 6, 8]
+{w: len(w) for w in words}             # a dict, built the same way
+```
+
+Read them left to right — *build n·n, for each n, keeping those
+where…* — and you can read half the course's Python at a glance.
+Finally, **enumerate and zip** walk collections with company:
+`for i, w in enumerate(words):` hands you index and item together,
+`for a, b in zip(xs, ys):` walks two lists in lockstep, and the
+paired names in the `for`-line are tuple unpacking doing the work.
+
+### When it goes wrong: errors are objects
+
+The chapter's title promises a safety; here is the mechanism. A
+failure in Python is an **exception** — a real object, with a type
+and a message, that flies up through the program until something
+catches it or it reaches the top and prints the traceback:
+
+```python
+try:
+    n = int("ten")
+except ValueError as e:
+    print("not a number:", e)
+```
+
+`try:` guards the risky lines; `except ValueError:` catches exactly
+that error and no other — a typo'd name or a broken list index would
+still fly, loudly, as they should. And your own code can *refuse* bad
+input the same way: `raise ValueError(f"rate must be 0-100, got
+{r}")` stops the program at the lie instead of three screens past it.
+That one verb is the "safety on" of the chapter title: chapter 6's C
+will accept the bad value, corrupt something, and say nothing.
+
+### Files, modules, and the batteries
+
+Reading and writing files rides one idiom, worth copying exactly:
+
+```python
+with open("notes.txt") as f:
+    for line in f:
+        ...
+```
+
+`with` opens the file, ties the label `f`, and **guarantees the
+close** when the block ends — even if an exception flies through the
+middle. Chapter 11's `mini_gpt.py` reads its training text with this
+exact shape.
+
+An `import` ties a label to a whole file of code: `import sys` makes
+`sys.getrefcount` reachable; `import torch.nn as nn` (chapter 11's
+actual line) ties a shorter label of your choosing. Python ships
+with a famously large standard library ("batteries included" is the
+community's own slogan) — `math`, `random`,
+`argparse` (which gives the course's bigger plays their `--flags`) —
+and `import` is also how your own files see each other. One idiom in
+every play deserves decoding now:
+
+```python
+if __name__ == "__main__":
+    main()
+```
+
+A file being *run* is named `"__main__"`; a file being *imported* is
+named after itself. So this line means "run the show only when I'm
+the script, not when someone borrows my functions" — it is why
+chapter 1's prover can be imported by your own experiments without
+the whole play performing itself first.
+
 ### Functions are values
 
 A `def` does two things: builds a function object and ties a label
@@ -261,6 +360,51 @@ is built *once*, at `def` time, and shared by every call that omits
 it — the roster remembers. The idiom that fixes it (`roster=None`,
 make the fresh list inside) is in the same act.
 
+### Classes: the sixth shape
+
+The five built-in shapes run out the moment your data has structure
+of its own — an account is an owner *and* a balance *and* the verbs
+that fit them. A **class** adds a sixth shape: data plus its
+functions, under one name.
+
+```python
+class Account:
+    def __init__(self, owner):      # runs at birth
+        self.owner = owner
+        self.balance = 0
+
+    def deposit(self, amount):
+        if amount <= 0:
+            raise ValueError("deposit must be positive")
+        self.balance += amount
+
+ada = Account("ada")
+ada.deposit(100)
+```
+
+Three facts demystify the whole syntax. **One**: `__init__` runs at
+the object's birth, and `self` *is* the object — not magic, just the
+first argument, which the dot syntax fills in (`ada.deposit(100)` is
+literally `Account.deposit(ada, 100)`; `play/objects.py` makes both
+calls and prints the same balance). **Two**: methods whose names wear
+double underscores — **dunders** — are how your shape plugs into the
+language itself: define `__repr__` and `print` shows your object
+properly; define `__len__` and `__getitem__` and your shape speaks
+`len()`, `[]`, slices and `for`, exactly like the built-ins — because
+the built-ins are classes too, and `"abc".upper()` was a method call
+all along. **Three**: `class Savings(Account):` **inherits** — a
+Savings *is* an Account, keeps every verb it doesn't rewrite, and
+adds its own.
+
+That third fact is the key that opens chapters 10 and 11. PyTorch
+ships a base class, `nn.Module`, with the training machinery built
+in; you write `class MiniGPT(nn.Module):`, fill `__init__` with your
+layers and `forward()` with your arithmetic, and inherit the rest.
+When you meet it, there will be no new syntax left to learn — only
+ideas. (You'll also meet exactly one **decorator** in the course,
+`@torch.no_grad()`: a function wrapped around a function, readable as
+"run this one with gradient-tracking off." That's the entire story.)
+
 ### The deal, stated honestly
 
 Python's side of the bargain, collected: every operation checked at
@@ -296,15 +440,24 @@ C does the driving.
    inside.
 6. Four spaces, no tabs; the layout is the program.
 7. Read tracebacks bottom-up; the last line is the headline.
-8. The REPL is free: when unsure, open `python3` and *ask*.
+8. Catch errors by name (`except ValueError:`); refuse bad input
+   with `raise`.
+9. Files travel inside `with open(...) as f:` — the close is
+   guaranteed.
+10. `self` is the first argument; the dot fills it in.
+11. Two dunders (`__len__`, `__getitem__`) buy your class the whole
+    sequence grammar.
+12. The REPL is free: when unsure, open `python3` and *ask*.
 
-## Play — three guided tours
+## Play — five guided tours
 
 ```bash
 cd play
 python3 names.py
 python3 shapes.py
+python3 everyday.py
 python3 functions.py
+python3 objects.py
 ```
 
 Each is a sequence of printed "acts" staging the prose above live:
@@ -319,11 +472,23 @@ Each is a sequence of printed "acts" staging the prose above live:
   the dict as a lookup machine; tuple unpacking and the
   no-temporary swap; and `type(type(42))` closing the "everything
   is an object" case.
+- **everyday.py** — f-strings with widths and precisions (the
+  training-loop printout, foretold); slices taken apart on
+  `"transformer"`; comprehensions in list and dict form; enumerate
+  and zip; a `ValueError` caught and one raised on purpose; and a
+  guestbook written and read back inside `with` (then tidied away).
 - **functions.py** — a function labeled and re-labeled; the
   dispatch table running three behaviours through one call site;
   mutation-vs-rebinding applied to arguments; the mutable-default
   trap sprung and then fixed; and `sorted(..., key=...)` — your
   first callback.
+- **objects.py** — an `Account` born, two instances keeping separate
+  balances; `self` unmasked (`acc.deposit(50)` and
+  `Account.deposit(acc, 25)`, the same call); `__repr__`, `__len__`
+  and `__getitem__` plugging a homemade `Sentence` into `len`, `[]`
+  and `for`; `Savings(Account)` inheriting everything and adding
+  interest — with the `nn.Module` payoff stated; and the case of
+  "everything is an object" closed with `acc.__dict__`.
 
 Things to try:
 
@@ -348,6 +513,15 @@ Things to try:
   re-run — the spooky action disappears.
 - Run `python3 -i names.py` — the `-i` drops you into the REPL
   *after* the script, with every object still alive to poke at.
+- One line, no loop: build `{word: word[::-1] for word in
+  ["attention", "is", "all"]}` at the REPL — a comprehension, a
+  slice and a dict shaking hands.
+- Give `objects.py`'s `Sentence` a `__contains__(self, w)` method
+  (`return w in self.words`) and watch `"you" in s` start working —
+  you've just taught the `in` operator your own shape.
+- Make `Account.deposit` reject non-numbers too (`isinstance(amount,
+  (int, float))` — `raise TypeError` otherwise). Safety on is a
+  habit, not a feature.
 - Paste any play into [pythontutor.com](https://pythontutor.com) and
   step through it: it literally draws the labels-and-objects
   picture, arrow by arrow.

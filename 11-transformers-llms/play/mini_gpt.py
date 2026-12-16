@@ -123,7 +123,8 @@ def load_data(data_file):
             raise SystemExit(f"corpus not found: {data_file}")
         print(f"downloading tiny shakespeare (~1 MB) from\n  {DATA_URL}")
         urllib.request.urlretrieve(DATA_URL, data_file)
-    text = open(data_file, encoding="utf-8").read()
+    with open(data_file, encoding="utf-8") as f:
+        text = f.read()
     chars = sorted(set(text))
     stoi = {c: i for i, c in enumerate(chars)}
     data = torch.tensor([stoi[c] for c in text], dtype=torch.long)
