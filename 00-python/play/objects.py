@@ -5,7 +5,9 @@ The chapter's five built-in shapes (int, str, list, dict, tuple) run
 out the moment your data has structure of its own. A class is how you
 add a sixth shape: data plus the functions that belong with it, under
 one name. Everything here is the full class syntax you need to read
-chapter 10's PyTorch models — there is no more to that grammar.
+the PyTorch models of chapters 10 and 11 — those add only the one
+decorator the chapter prose explains. There is no more to that
+grammar.
 
 Run it:  python3 objects.py
 """

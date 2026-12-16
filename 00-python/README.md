@@ -26,10 +26,10 @@ Circus*, not the snake. The first public release went out in February
 CWI Quarterly paper by van Rossum and Jelke de Boer, included in this
 chapter, which presents the newborn language in a sentence as modest
 as origins get: *"Python is a versatile interpreted language
-developed by the first author."*
-Thirty-five years later, the versatile interpreted language runs the
-AI era: PyTorch, which trains the models of chapters 10 and 11, is
-driven from Python by essentially everyone in the field.
+developed by the first author."* Thirty-five years later, the
+versatile interpreted language runs the AI era: PyTorch, which
+trains the models of chapters 10 and 11, is driven from Python by
+essentially everyone in the field.
 
 Why does the course need both Python *and* C (chapter 6)? Because they
 sit at opposite ends of the same bargain, and the course's whole method
@@ -155,7 +155,12 @@ overflow past ~2.1 billion. Python's int simply *grows*:
 Exact, to the last of its 31 digits, and `2 ** 1000` (302 digits)
 is just as happy. Chapter 1 leans on this immediately: Gödel
 numbering encodes whole statements as single integers of absurd
-size, and Python doesn't blink.
+size, and Python doesn't blink. One habit of the arithmetic to note:
+`/` always answers in float — `7 / 2` is `3.5` — so whole-number
+division has its own sign, `//`, which floors: `7 // 2` is `3`.
+Chapter 1's Gödel decoder peels primes off a number with exactly
+that (`g //= p`, divide in place), and chapter 11 sizes its
+attention heads with `C // N_HEAD`.
 
 **str** holds text — and refuses to be edited. `s.upper()` returns
 a *new* string; `s[0] = "H"` raises `TypeError: 'str' object does
@@ -183,9 +188,9 @@ The language itself runs on it — every module and object keeps its
 names in one. (And a miss needn't be an error: `age.get("alonzo", 0)`
 answers 0 instead of raising when the name is absent — chapter 2's
 Turing machine reads its infinite tape exactly this way, every
-untouched cell just an absent key answering blank.) It will
-also be the single most useful tool in your
-early chapters (counting words, mapping states to actions), and
+untouched cell just an absent key answering blank.) It will also be
+the single most useful tool in your early chapters (counting words,
+mapping states to actions), and
 chapter 7 builds the machine itself in C (`hash_table.c`) to show
 why the lookup is fast.
 
@@ -195,9 +200,9 @@ unpacking: `x, y = point`, and the no-temporary swap `a, b = b, a`
 
 And the three bit players. **float** holds decimal numbers —
 `loss = 2.303` — as binary fractions that cannot quite say 1/10
-(the Things to try below stages the famous demonstration); it is the
-shape every neural network in chapters 10-11 computes in. **bool**
-is just `True` and `False`, the shape every comparison returns.
+(the Things to try below stages the famous demonstration); it is
+what every neural network in chapters 10-11 computes in. **bool**
+is just `True` and `False`, what every comparison returns.
 **set** is a dict with no values — only keys, only uniqueness:
 `sorted(set(text))` is how chapter 11's mini_gpt.py discovers its
 alphabet, every distinct character of the corpus, in one move.
@@ -235,8 +240,12 @@ directly (no index ceremony — and when you *do* want numbers,
 `range(5)` counts 0..4, from 0 like the chapter); `while cond:`
 repeats; `def name(args):` makes a function; `return` hands back a
 value. A longer decision is a chain — `if` … `elif` … `else`, each
-arm its own block; chapter 4's toy CPU is essentially one long chain
-of these. Conditions are built with the plain words `and`, `or` and
+arm its own block — and `break` jumps out of the nearest loop:
+`while True:` with a `break` at the finish line is how chapters 1
+and 11 write "loop until done" (chapter 4's toy CPU escapes its own
+`while True:` with a `return` instead — the fetch-execute loop runs
+until the HALT instruction says stop). Conditions are built with the
+plain words `and`, `or` and
 `not` (no symbols), and each condition is itself a value — a `bool`
 from the shapes section, storable like any other. For the small
 cases there is even a one-line fork, an *expression* with a
@@ -261,8 +270,11 @@ f"step {step:5}"              # 'step     7' — aligned, width 5
 
 The `f` before the quote turns `{braces}` into holes; any expression
 may stand in a hole, and after a colon come width and precision.
-Every training loop in chapters 10-11 prints its progress with
-exactly this.
+One more hole-mark earns its keep: `!r` shows a value as Python
+would write it, quotes and all — with `word = "ada"`, `f"{word!r}"`
+is `"'ada'"` — which is how this chapter's plays print strings
+unambiguously. Every training loop in chapters 10-11 prints its
+progress with exactly this grammar.
 
 **Slices** fetch any piece of a sequence by address: with
 `s = "transformer"`, `s[:5]` is `'trans'` (the end index is
@@ -333,8 +345,8 @@ An `import` ties a label to a whole file of code: `import sys` makes
 `sys.getrefcount` reachable; `import torch.nn as nn` (chapter 11's
 actual line) ties a shorter label of your choosing; and `from
 itertools import product` (chapter 1's actual line) reaches inside a
-module and ties a label to one name only. Python ships
-with a famously large standard library ("batteries included" is the
+module and ties a label to one name only. Python ships with a
+famously large standard library ("batteries included" is the
 community's own slogan) — `math`, `random`,
 `argparse` (which gives the course's bigger plays their `--flags`) —
 and `import` is also how your own files see each other. One idiom in
@@ -377,8 +389,8 @@ same table from raw function addresses (`int (*op)(int, int)` —
 Python's `plus = add` with the safety off). And handing a function
 *to* a function is the **callback**: `sorted(words, key=len)` hands
 `sorted` your notion of what matters, exactly as chapter 6 hands
-`qsort` a comparator.
-(`lambda w: w[-1]` is just a def too small to deserve a name.)
+`qsort` a comparator. (`lambda w: w[-1]` is just a def too small to
+deserve a name.)
 
 Function arguments follow the label rule too, and it settles a
 question that confuses every newcomer in every language: *will the
@@ -409,7 +421,9 @@ surprises you: a **type hint** — `def godel_number(formula: str) ->
 int:` (chapter 1's actual line) — annotates what goes in and what
 comes out, documentation the interpreter reads right past; `*args`,
 as in chapter 3's `def cost(f, *args):`, collects however many
-arguments arrive into one tuple; and `global CALLS` (the same file)
+arguments arrive into one tuple — and the same star at a call site
+scatters it back out: `f(*args)`, the very next line of that file,
+passes them along separately; and `global CALLS` (the same file)
 declares that a name assigned inside a function belongs to the whole
 file — Python making an unusual choice loud.
 

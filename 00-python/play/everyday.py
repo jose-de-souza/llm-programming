@@ -138,7 +138,8 @@ def act6():
     print("  `with` opens the file, ties the label f, and GUARANTEES the")
     print("  close when the block ends — even if an error flies through.")
     print("  Anything needing cleanup rides it; chapter 11's mini_gpt")
-    print("  reads its training text with this exact shape.\n")
+    print("  opens its training text inside this same `with` — though in")
+    print("  one gulp, f.read(), rather than line by line.\n")
 
     os.remove("guestbook.txt")
     print("  (guestbook.txt removed — the play cleans up after itself.)\n")
